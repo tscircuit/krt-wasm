@@ -108,7 +108,11 @@ export class KiCadRoutingToolsAutorouter implements GenericLocalAutorouter {
 
   solveSync(): SimplifiedPcbTrace[] {
     this.cachedTraces ??= gridRouter.routeSimpleRouteJson(
-      expandObstacleConnectedToSameNetIds(this.input),
+      {
+        ...expandObstacleConnectedToSameNetIds(this.input),
+        // WASM defaults a missing buses field but rejects an explicit undefined.
+        buses: this.input.buses ?? [],
+      },
       normalizeOptions(this.options),
     ) as SimplifiedPcbTrace[]
     return this.cachedTraces
