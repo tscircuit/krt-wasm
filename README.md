@@ -44,6 +44,13 @@ while the search makes progress toward its target. The default ceiling is zero
 the connection, segment, and iteration count; it does not prove the route is
 impossible. An exhausted search is reported separately.
 
+`maxRouteAttempts` bounds whole-board route plans (default 12). The first four
+retain the existing fixed orderings. Additional attempts prioritize nets that
+were blocked, building their larger connected branches before their aliases.
+Each attempt starts from the original input and retained traces; failed or
+partial routing is never returned as a successful result. Set it to 4 to keep
+the previous retry budget. Explicit bus-member order is preserved.
+
 ## Build
 
 ```bash
