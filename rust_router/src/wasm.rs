@@ -2,6 +2,8 @@ use crate::obstacle_map::GridObstacleMap;
 use crate::router::{GridRouter, TrackMarginArg};
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
+
+mod rip_up;
 use wasm_bindgen::prelude::*;
 
 #[wasm_bindgen]
@@ -165,6 +167,8 @@ struct WasmRouterOptions {
     max_iterations_ceiling: u32,
     #[serde(default = "default_max_route_attempts")]
     max_route_attempts: usize,
+    #[serde(default)]
+    max_rip_up_attempts: usize,
     #[serde(default = "default_via_cost")]
     via_cost: i32,
     #[serde(default = "default_h_weight")]
@@ -193,6 +197,7 @@ impl Default for WasmRouterOptions {
             max_iterations: default_max_iterations(),
             max_iterations_ceiling: 0,
             max_route_attempts: default_max_route_attempts(),
+            max_rip_up_attempts: 0,
             via_cost: default_via_cost(),
             h_weight: default_h_weight(),
             turn_cost: default_turn_cost(),
@@ -269,7 +274,7 @@ struct RoutePlanStrategy {
     ungrouped_order: UngroupedRouteOrder,
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 struct RoutedTraceGeometry {
     cells: Vec<(i32, i32, u8)>,
     via_positions: Vec<(i32, i32)>,
@@ -277,6 +282,7 @@ struct RoutedTraceGeometry {
     via_pad_diameter: f64,
     connection_ids: Vec<String>,
     anchor: Option<String>,
+    owner: Option<usize>,
 }
 
 #[wasm_bindgen(js_name = routeSimpleRouteJson)]
@@ -345,6 +351,13 @@ fn route_simple_route_json_inner(
         }
     }
 
+    if options.max_rip_up_attempts > 0 && input.buses.is_empty() {
+        match rip_up::route_with_rip_up(input, options, strategies[0]) {
+            Ok(traces) => return Ok(traces),
+            Err(error) => attempt_errors.push(error.as_string().unwrap_or_default()),
+        }
+    }
+
     Err(JsValue::from_str(&format!(
         "KRT GridRouter exhausted route-plan retries: {}",
         attempt_errors.join("; ")
@@ -364,10 +377,7 @@ fn route_connections_with_order(
     }
 
     let layer_names = get_layer_names(layer_count);
-    let mut routed_trace_geometry = preloaded_trace_geometry(input, options, layer_count)?;
-    let mut routed_paths: HashMap<String, Vec<(i32, i32, u8)>> = HashMap::new();
-    let mut physical_components: HashMap<String, String> = HashMap::new();
-    let mut traces = Vec::new();
+    let mut state = RoutingState::new(input, options, layer_count)?;
     let mut route_plan = build_route_plan(input, strategy)?;
     if !priorities.is_empty() {
         route_plan.sort_by_key(|item| {
@@ -380,181 +390,225 @@ fn route_connections_with_order(
             (priority, std::cmp::Reverse(if priority < priorities.len() {connection.points_to_connect.len()} else {0}))
         });
     }
-    let via_pad_diameter = get_via_pad_diameter(input);
+    for item in &route_plan {
+        *failed_connection = Some(item.connection_index);
+        route_connection(input, options, item, &mut state, &layer_names)?;
+    }
+    Ok(state.traces)
+}
 
-    for route_plan_item in route_plan {
-        let connection_index = route_plan_item.connection_index;
-        *failed_connection = Some(connection_index);
-        let connection = &input.connections[connection_index];
-        if connection.points_to_connect.len() < 2 {
+struct RoutingState {
+    geometry: Vec<RoutedTraceGeometry>,
+    paths: HashMap<String, Vec<(i32, i32, u8)>>,
+    components: HashMap<String, String>,
+    joins: Vec<(usize, String, String)>,
+    traces: Vec<SimplifiedPcbTrace>,
+}
+
+impl RoutingState {
+    fn new(input: &SimpleRouteJson, options: &WasmRouterOptions, layer_count: usize) -> Result<Self, JsValue> {
+        Ok(Self {
+            geometry: preloaded_trace_geometry(input, options, layer_count)?,
+            paths: HashMap::new(),
+            components: HashMap::new(),
+            joins: Vec::new(),
+            traces: Vec::new(),
+        })
+    }
+
+    fn remove_connections(&mut self, input: &SimpleRouteJson, indices: &HashSet<usize>) {
+        let names: HashSet<_> = indices.iter().map(|&i| input.connections[i].name.as_str()).collect();
+        self.geometry.retain(|geometry| !geometry.owner.is_some_and(|i| indices.contains(&i)));
+        self.traces.retain(|trace| !names.contains(trace.connection_name.as_str()));
+        self.paths.retain(|name, _| !names.contains(name.as_str()));
+        self.joins.retain(|(i, _, _)| !indices.contains(i));
+        self.components.clear();
+        for (_, a, b) in &self.joins {
+            let a = physical_root(&self.components, a);
+            let b = physical_root(&self.components, b);
+            if a != b { self.components.insert(b, a); }
+        }
+    }
+}
+
+fn route_connection(
+    input: &SimpleRouteJson,
+    options: &WasmRouterOptions,
+    route_plan_item: &RoutePlanItem,
+    state: &mut RoutingState,
+    layer_names: &[String],
+) -> Result<(), JsValue> {
+    let connection_index = route_plan_item.connection_index;
+    let layer_count = layer_names.len();
+    let via_pad_diameter = get_via_pad_diameter(input);
+    let connection = &input.connections[connection_index];
+    if connection.points_to_connect.len() < 2 {
+        return Ok(());
+    }
+
+    let width = get_trace_width(input, connection);
+    let connection_ids = get_connection_ids(connection);
+    let mut full_path: Vec<(i32, i32, u8)> = Vec::new();
+    let route_points: Vec<&RoutePoint> = if route_plan_item.reverse_direction {
+        connection.points_to_connect.iter().rev().collect()
+    } else {
+        connection.points_to_connect.iter().collect()
+    };
+
+    for segment_index in 0..(route_points.len() - 1) {
+        let start = route_points[0];
+        let end = route_points[segment_index + 1];
+        let start_key = terminal_key(start);
+        let end_key = terminal_key(end);
+        let start_root = physical_root(&state.components, &start_key);
+        let end_root = physical_root(&state.components, &end_key);
+        if start_root == end_root {
+            continue;
+        }
+        let mut obstacles = build_obstacle_map(
+            input,
+            options,
+            layer_count,
+            &connection_ids,
+            &state.geometry,
+            width,
+            via_pad_diameter,
+        );
+
+        let mut sources = Vec::new();
+        for geometry in &state.geometry {
+            if geometry.anchor.as_ref().is_some_and(|anchor|
+                physical_root(&state.components, anchor) == start_root) {
+                // Keep branch endpoints on connected terminals so PCB
+                // consumers can recover every junction from trace endpoints.
+                if let Some(cell) = geometry.cells.first() { sources.push(*cell); }
+                if let Some(cell) = geometry.cells.last() { sources.push(*cell); }
+            }
+        }
+        let joins_existing_copper = !sources.is_empty();
+        if !joins_existing_copper {
+            sources = point_states(input, start, layer_count, &layer_names, options.grid_step);
+        } else {
+            sources.sort_unstable();
+            sources.dedup();
+        }
+        let mut targets = point_states(input, end, layer_count, &layer_names, options.grid_step);
+        // A terminal escape cannot override another net's copper clearance.
+        // The input pad's own net is already excluded from the obstacle map.
+        sources.retain(|&(x, y, layer)| !obstacles.is_blocked(x, y, layer as usize));
+        targets.retain(|&(x, y, layer)| !obstacles.is_blocked(x, y, layer as usize));
+        let endpoint_positions = endpoint_positions(&sources, &targets);
+
+        obstacles.clear_source_target_cells();
+        obstacles.clear_allowed_cells();
+        obstacles.set_endpoint_exempt(endpoint_positions, 0);
+
+        for &(gx, gy, layer) in sources.iter().chain(targets.iter()) {
+            obstacles.add_source_target_cell(gx, gy, layer as usize);
+            obstacles.add_allowed_cell(gx, gy);
+        }
+
+        let bus_attraction_radius = if options.bus_attraction_radius > 0.0 {
+            (options.bus_attraction_radius / options.grid_step).round() as i32
+        } else {
+            0
+        };
+        let mut router = GridRouter::new(
+            options.via_cost,
+            options.h_weight,
+            Some(options.turn_cost),
+            Some(1),
+            0,
+            0,
+            options.layer_costs.clone(),
+            None,
+            options.layer_direction_preferences.clone(),
+            options.direction_preference_cost,
+            0,
+            bus_attraction_radius.max(1),
+            Some(vec![options.bus_attraction_bonus.max(0); layer_count]),
+        );
+        if let Some(attraction_connection_name) = &route_plan_item.attraction_connection_name {
+            if let Some(attraction_path) = state.paths.get(attraction_connection_name) {
+                router.set_lane_path(attraction_path.clone());
+            }
+        }
+
+        let (path, iterations, stats) = router.route_multi(
+            &obstacles,
+            sources,
+            targets,
+            options.max_iterations,
+            false,
+            0,
+            None,
+            None,
+            2,
+            TrackMarginArg::Scalar(0.0),
+            options.max_iterations_ceiling,
+            2.0,
+            2.0,
+            0,
+            0,
+        );
+
+        let path = path.ok_or_else(|| {
+            let reason = if stats.get("open_set_size").copied().unwrap_or(0.0) > 0.0 {
+                "search limit reached; increase maxIterations or maxIterationsCeiling"
+            } else {
+                "search exhausted without a legal path"
+            };
+            JsValue::from_str(&format!(
+                "KRT GridRouter {reason} for connection {} segment {} after {iterations} iterations",
+                connection.name, segment_index
+            ))
+        })?;
+        let path = attach_endpoint_cells(path,
+            if joins_existing_copper { None } else { Some(start) }, end, options.grid_step);
+        state.components.insert(end_root, start_root);
+        state.joins.push((connection_index, start_key.clone(), end_key));
+        if path.len() < 2 {
             continue;
         }
 
-        let width = get_trace_width(input, connection);
-        let connection_ids = get_connection_ids(connection);
-        let mut full_path: Vec<(i32, i32, u8)> = Vec::new();
-        let route_points: Vec<&RoutePoint> = if route_plan_item.reverse_direction {
-            connection.points_to_connect.iter().rev().collect()
+
+        state.geometry.push(RoutedTraceGeometry {
+            via_positions: get_path_via_positions(&path),
+            cells: path.clone(),
+            trace_width: width,
+            via_pad_diameter,
+            connection_ids: connection_ids.clone(),
+            anchor: Some(start_key),
+            owner: Some(connection_index),
+        });
+        if segment_index == 0 {
+            full_path.extend(path.iter().copied());
         } else {
-            connection.points_to_connect.iter().collect()
-        };
-
-        for segment_index in 0..(route_points.len() - 1) {
-            let start = route_points[0];
-            let end = route_points[segment_index + 1];
-            let start_key = terminal_key(start);
-            let end_key = terminal_key(end);
-            let start_root = physical_root(&physical_components, &start_key);
-            let end_root = physical_root(&physical_components, &end_key);
-            if start_root == end_root {
-                continue;
-            }
-            let mut obstacles = build_obstacle_map(
-                input,
-                options,
-                layer_count,
-                &connection_ids,
-                &routed_trace_geometry,
-                width,
-                via_pad_diameter,
-            );
-
-            let mut sources = Vec::new();
-            for geometry in &routed_trace_geometry {
-                if geometry.anchor.as_ref().is_some_and(|anchor|
-                    physical_root(&physical_components, anchor) == start_root) {
-                    // Keep branch endpoints on connected terminals so PCB
-                    // consumers can recover every junction from trace endpoints.
-                    if let Some(cell) = geometry.cells.first() { sources.push(*cell); }
-                    if let Some(cell) = geometry.cells.last() { sources.push(*cell); }
-                }
-            }
-            let joins_existing_copper = !sources.is_empty();
-            if !joins_existing_copper {
-                sources = point_states(input, start, layer_count, &layer_names, options.grid_step);
-            } else {
-                sources.sort_unstable();
-                sources.dedup();
-            }
-            let mut targets = point_states(input, end, layer_count, &layer_names, options.grid_step);
-            // A terminal escape cannot override another net's copper clearance.
-            // The input pad's own net is already excluded from the obstacle map.
-            sources.retain(|&(x, y, layer)| !obstacles.is_blocked(x, y, layer as usize));
-            targets.retain(|&(x, y, layer)| !obstacles.is_blocked(x, y, layer as usize));
-            let endpoint_positions = endpoint_positions(&sources, &targets);
-
-            obstacles.clear_source_target_cells();
-            obstacles.clear_allowed_cells();
-            obstacles.set_endpoint_exempt(endpoint_positions, 0);
-
-            for &(gx, gy, layer) in sources.iter().chain(targets.iter()) {
-                obstacles.add_source_target_cell(gx, gy, layer as usize);
-                obstacles.add_allowed_cell(gx, gy);
-            }
-
-            let bus_attraction_radius = if options.bus_attraction_radius > 0.0 {
-                (options.bus_attraction_radius / options.grid_step).round() as i32
-            } else {
-                0
-            };
-            let mut router = GridRouter::new(
-                options.via_cost,
-                options.h_weight,
-                Some(options.turn_cost),
-                Some(1),
-                0,
-                0,
-                options.layer_costs.clone(),
-                None,
-                options.layer_direction_preferences.clone(),
-                options.direction_preference_cost,
-                0,
-                bus_attraction_radius.max(1),
-                Some(vec![options.bus_attraction_bonus.max(0); layer_count]),
-            );
-            if let Some(attraction_connection_name) = &route_plan_item.attraction_connection_name {
-                if let Some(attraction_path) = routed_paths.get(attraction_connection_name) {
-                    router.set_lane_path(attraction_path.clone());
-                }
-            }
-
-            let (path, iterations, stats) = router.route_multi(
-                &obstacles,
-                sources,
-                targets,
-                options.max_iterations,
-                false,
-                0,
-                None,
-                None,
-                2,
-                TrackMarginArg::Scalar(0.0),
-                options.max_iterations_ceiling,
-                2.0,
-                2.0,
-                0,
-                0,
-            );
-
-            let path = path.ok_or_else(|| {
-                let reason = if stats.get("open_set_size").copied().unwrap_or(0.0) > 0.0 {
-                    "search limit reached; increase maxIterations or maxIterationsCeiling"
-                } else {
-                    "search exhausted without a legal path"
-                };
-                JsValue::from_str(&format!(
-                    "KRT GridRouter {reason} for connection {} segment {} after {iterations} iterations",
-                    connection.name, segment_index
-                ))
-            })?;
-            let path = attach_endpoint_cells(path,
-                if joins_existing_copper { None } else { Some(start) }, end, options.grid_step);
-            if path.len() < 2 {
-                physical_components.insert(end_root, start_root);
-                continue;
-            }
-            physical_components.insert(end_root, start_root);
-
-
-            routed_trace_geometry.push(RoutedTraceGeometry {
-                via_positions: get_path_via_positions(&path),
-                cells: path.clone(),
-                trace_width: width,
-                via_pad_diameter,
-                connection_ids: connection_ids.clone(),
-                anchor: Some(start_key),
-            });
-            if segment_index == 0 {
-                full_path.extend(path.iter().copied());
-            } else {
-                full_path.extend(path.iter().copied().skip(1));
-            }
-            let mut output_path = path;
-            if route_plan_item.reverse_direction {
-                output_path.reverse();
-            }
-            let base_id = format!("kicad_rust_wasm_trace_{}", connection.name);
-            let pcb_trace_id = if route_points.len() > 2 {
-                format!("{base_id}_segment_{segment_index}")
-            } else {
-                base_id
-            };
-            // A PCB trace describes one continuous terminal-to-terminal branch.
-            // Keep intermediate terminals as actual trace endpoints so consumers
-            // can recover the connection graph without treating a net as a wire.
-            traces.push(SimplifiedPcbTrace {
-                trace_type: "pcb_trace",
-                pcb_trace_id,
-                connection_name: connection.name.clone(),
-                source_trace_id: connection.source_trace_id.clone(),
-                route: grid_path_to_route(&output_path, options.grid_step, width, &layer_names),
-            });
+            full_path.extend(path.iter().copied().skip(1));
         }
-        routed_paths.insert(connection.name.clone(), full_path);
-
+        let mut output_path = path;
+        if route_plan_item.reverse_direction {
+            output_path.reverse();
+        }
+        let base_id = format!("kicad_rust_wasm_trace_{}", connection.name);
+        let pcb_trace_id = if route_points.len() > 2 {
+            format!("{base_id}_segment_{segment_index}")
+        } else {
+            base_id
+        };
+        // A PCB trace describes one continuous terminal-to-terminal branch.
+        // Keep intermediate terminals as actual trace endpoints so consumers
+        // can recover the connection graph without treating a net as a wire.
+        state.traces.push(SimplifiedPcbTrace {
+            trace_type: "pcb_trace",
+            pcb_trace_id,
+            connection_name: connection.name.clone(),
+            source_trace_id: connection.source_trace_id.clone(),
+            route: grid_path_to_route(&output_path, options.grid_step, width, &layer_names),
+        });
     }
-
-    Ok(traces)
+    state.paths.insert(connection.name.clone(), full_path);
+    Ok(())
 }
 
 fn terminal_key(point: &RoutePoint) -> String {
@@ -874,7 +928,7 @@ fn preloaded_trace_geometry(
         cells.dedup();
         let connection_ids = trace.connection_name.iter().chain(trace.source_trace_id.iter()).cloned().collect();
         geometry.push(RoutedTraceGeometry { cells, via_positions, trace_width: width,
-            via_pad_diameter: trace.via_diameter.unwrap_or_else(|| get_via_pad_diameter(input)), connection_ids, anchor: None });
+            via_pad_diameter: trace.via_diameter.unwrap_or_else(|| get_via_pad_diameter(input)), connection_ids, anchor: None, owner: None });
     }
     Ok(geometry)
 }
