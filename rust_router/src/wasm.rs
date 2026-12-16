@@ -67,7 +67,7 @@ struct SimpleRouteConnection {
     name: String,
     #[serde(default)]
     root_connection_name: Option<String>,
-    #[serde(default)]
+    #[serde(default, rename = "source_trace_id", alias = "sourceTraceId")]
     source_trace_id: Option<String>,
     points_to_connect: Vec<RoutePoint>,
     #[serde(default)]
@@ -85,7 +85,7 @@ struct RoutePoint {
     layer: Option<String>,
     #[serde(default)]
     point_id: Option<String>,
-    #[serde(default)]
+    #[serde(default, rename = "pcb_port_id", alias = "pcbPortId")]
     pcb_port_id: Option<String>,
 }
 
@@ -128,6 +128,8 @@ struct SimplifiedPcbTrace {
     trace_type: &'static str,
     pcb_trace_id: String,
     connection_name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    source_trace_id: Option<String>,
     route: Vec<RouteSegment>,
 }
 
@@ -529,8 +531,7 @@ fn route_connections_with_order(
             if route_plan_item.reverse_direction {
                 output_path.reverse();
             }
-            let base_id = connection.source_trace_id.clone()
-                .unwrap_or_else(|| format!("kicad_rust_wasm_trace_{}", connection.name));
+            let base_id = format!("kicad_rust_wasm_trace_{}", connection.name);
             let pcb_trace_id = if route_points.len() > 2 {
                 format!("{base_id}_segment_{segment_index}")
             } else {
@@ -543,6 +544,7 @@ fn route_connections_with_order(
                 trace_type: "pcb_trace",
                 pcb_trace_id,
                 connection_name: connection.name.clone(),
+                source_trace_id: connection.source_trace_id.clone(),
                 route: grid_path_to_route(&output_path, options.grid_step, width, &layer_names),
             });
         }
