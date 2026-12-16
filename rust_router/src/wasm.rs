@@ -1213,6 +1213,11 @@ fn add_single_layer_pad_breakout_states(
     grid_step: f64,
 ) {
     let (sin, cos) = obstacle.ccw_rotation_degrees.to_radians().sin_cos();
+    // An interior BGA pin may have no planar escape but still admit a via.
+    // Keep its actual terminal as a search state; foreign-copper wire and via
+    // clearance remain enforced by the obstacle map and the search kernel.
+    push_unique_state(states, to_grid(obstacle.center.x, grid_step),
+        to_grid(obstacle.center.y, grid_step), layer);
     for (x, y) in [
         (-obstacle.width / 2.0 - grid_step, 0.0),
         (obstacle.width / 2.0 + grid_step, 0.0),
