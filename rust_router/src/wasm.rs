@@ -169,6 +169,8 @@ struct WasmRouterOptions {
     max_route_attempts: usize,
     #[serde(default)]
     max_rip_up_attempts: usize,
+    #[serde(default)]
+    rip_up_congestion_cost: i32,
     #[serde(default = "default_via_cost")]
     via_cost: i32,
     #[serde(default = "default_h_weight")]
@@ -198,6 +200,7 @@ impl Default for WasmRouterOptions {
             max_iterations_ceiling: 0,
             max_route_attempts: default_max_route_attempts(),
             max_rip_up_attempts: 0,
+            rip_up_congestion_cost: 0,
             via_cost: default_via_cost(),
             h_weight: default_h_weight(),
             turn_cost: default_turn_cost(),
@@ -398,6 +401,7 @@ fn route_connections_with_order(
 }
 
 struct RoutingState {
+    trial_costs: Option<GridObstacleMap>,
     geometry: Vec<RoutedTraceGeometry>,
     paths: HashMap<String, Vec<(i32, i32, u8)>>,
     components: HashMap<String, String>,
@@ -408,6 +412,7 @@ struct RoutingState {
 impl RoutingState {
     fn new(input: &SimpleRouteJson, options: &WasmRouterOptions, layer_count: usize) -> Result<Self, JsValue> {
         Ok(Self {
+            trial_costs: None,
             geometry: preloaded_trace_geometry(input, options, layer_count)?,
             paths: HashMap::new(),
             components: HashMap::new(),
@@ -464,6 +469,9 @@ fn route_connection(
         width,
         via_pad_diameter,
     );
+    if let Some(costs) = &state.trial_costs {
+        obstacles.layer_proximity_costs.clone_from(&costs.layer_proximity_costs);
+    }
     let same_net_via_spacing = via_pad_diameter + options.clearance
         + options.track_margin.max(0) as f64 * options.grid_step;
 
