@@ -19,6 +19,7 @@ for entry in args.router:
     name, module = entry.split("=", 1)
     for sample in sorted(args.dataset.glob("sample*.json")):
         output = (args.output / f"{name}-{sample.stem}.json").resolve()
+        output.unlink(missing_ok=True)
         start = time.monotonic()
         with output.with_suffix(".log").open("w") as log:
             try:
