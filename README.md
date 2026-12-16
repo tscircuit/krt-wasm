@@ -37,6 +37,13 @@ export default () => (
 )
 ```
 
+`maxIterations` is the initial per-segment search budget. Set
+`maxIterationsCeiling` above it to enable upstream adaptive budget extensions
+while the search makes progress toward its target. The default ceiling is zero
+(disabled), preserving the existing fixed limit. A search-limit error reports
+the connection, segment, and iteration count; it does not prove the route is
+impossible. An exhausted search is reported separately.
+
 ## Build
 
 ```bash

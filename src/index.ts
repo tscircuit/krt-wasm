@@ -17,6 +17,8 @@ export interface KiCadRoutingToolsAutorouterOptions {
   gridStep?: number
   clearance?: number
   maxIterations?: number
+  /** Extra search budget, earned while the search approaches its target. */
+  maxIterationsCeiling?: number
   viaCost?: number
   hWeight?: number
   turnCost?: number
@@ -159,6 +161,7 @@ function normalizeOptions(options: KiCadRoutingToolsAutorouterOptions) {
     gridStep: options.gridStep ?? 0.1,
     clearance: options.clearance ?? 0.2,
     maxIterations: options.maxIterations ?? 300_000,
+    maxIterationsCeiling: options.maxIterationsCeiling ?? 0,
     viaCost: options.viaCost ?? 50_000,
     hWeight: options.hWeight ?? 1.25,
     turnCost: options.turnCost ?? 1_000,
