@@ -989,10 +989,10 @@ fn obstacle_grid_bounds(
 ) -> (i32, i32, i32, i32) {
     let half_width = obstacle.width / 2.0 + margin;
     let half_height = obstacle.height / 2.0 + margin;
-    let obs_min_gx = to_grid_floor(obstacle.center.x - half_width, grid_step).max(min_gx);
-    let obs_max_gx = to_grid_ceil(obstacle.center.x + half_width, grid_step).min(max_gx);
-    let obs_min_gy = to_grid_floor(obstacle.center.y - half_height, grid_step).max(min_gy);
-    let obs_max_gy = to_grid_ceil(obstacle.center.y + half_height, grid_step).min(max_gy);
+    let obs_min_gx = to_grid_ceil(obstacle.center.x - half_width + grid_step * 1e-9, grid_step).max(min_gx);
+    let obs_max_gx = to_grid_floor(obstacle.center.x + half_width - grid_step * 1e-9, grid_step).min(max_gx);
+    let obs_min_gy = to_grid_ceil(obstacle.center.y - half_height + grid_step * 1e-9, grid_step).max(min_gy);
+    let obs_max_gy = to_grid_floor(obstacle.center.y + half_height - grid_step * 1e-9, grid_step).min(max_gy);
 
     (obs_min_gx, obs_max_gx, obs_min_gy, obs_max_gy)
 }
