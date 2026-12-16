@@ -477,24 +477,22 @@ fn route_connection(
         if start_root == end_root {
             continue;
         }
-        let mut sources = Vec::new();
-        for geometry in &state.geometry {
-            if geometry.anchor.as_ref().is_some_and(|anchor|
-                physical_root(&state.components, anchor) == start_root) {
-                // Keep branch endpoints on connected terminals so PCB
-                // consumers can recover every junction from trace endpoints.
-                if let Some(cell) = geometry.cells.first() { sources.push(*cell); }
-                if let Some(cell) = geometry.cells.last() { sources.push(*cell); }
-            }
-        }
-        let joins_existing_copper = !sources.is_empty();
-        if !joins_existing_copper {
-            sources = point_states(input, start, layer_count, &layer_names, options.grid_step);
+        let mut sources = connected_terminal_states(state, &start_root);
+        // An explicit source trace can require its named pad as the physical
+        // endpoint. Only a net-level connection may join another tree there.
+        let mut targets = if connection.source_trace_id.is_none() {
+            connected_terminal_states(state, &end_root)
         } else {
-            sources.sort_unstable();
-            sources.dedup();
+            Vec::new()
+        };
+        let joins_existing_copper = !sources.is_empty();
+        let joins_existing_target = !targets.is_empty();
+        if !joins_existing_copper {
+            sources = point_states(input, start, layer_count, layer_names, options.grid_step);
         }
-        let mut targets = point_states(input, end, layer_count, &layer_names, options.grid_step);
+        if !joins_existing_target {
+            targets = point_states(input, end, layer_count, layer_names, options.grid_step);
+        }
         // Clear the previous leg's endpoint overrides before testing the new
         // candidates against the copper map.
         obstacles.clear_source_target_cells();
@@ -566,7 +564,10 @@ fn route_connection(
             ))
         })?;
         let path = attach_endpoint_cells(path,
-            if joins_existing_copper { None } else { Some(start) }, end, options.grid_step);
+            (!joins_existing_copper).then_some(start),
+            (!joins_existing_target).then_some(end),
+            options.grid_step,
+        );
         state.components.insert(end_root, start_root);
         state.joins.push((connection_index, start_key.clone(), end_key));
         if path.len() < 2 {
@@ -617,6 +618,22 @@ fn route_connection(
     }
     state.paths.insert(connection.name.clone(), full_path);
     Ok(())
+}
+
+fn connected_terminal_states(state: &RoutingState, root: &str) -> Vec<(i32, i32, u8)> {
+    let mut terminals = Vec::new();
+    for geometry in &state.geometry {
+        if geometry.anchor.as_ref().is_some_and(|anchor| {
+            physical_root(&state.components, anchor) == root
+        }) {
+            // Start and end on explicit terminals to retain trace connectivity.
+            terminals.extend(geometry.cells.first().copied());
+            terminals.extend(geometry.cells.last().copied());
+        }
+    }
+    terminals.sort_unstable();
+    terminals.dedup();
+    terminals
 }
 
 fn terminal_key(point: &RoutePoint) -> String {
@@ -1328,7 +1345,7 @@ fn push_unique_state(states: &mut Vec<(i32, i32, u8)>, gx: i32, gy: i32, layer: 
 fn attach_endpoint_cells(
     mut path: Vec<(i32, i32, u8)>,
     start: Option<&RoutePoint>,
-    end: &RoutePoint,
+    end: Option<&RoutePoint>,
     grid_step: f64,
 ) -> Vec<(i32, i32, u8)> {
     if let (Some(start), Some(&(first_x, first_y, first_layer))) = (start, path.first()) {
@@ -1342,7 +1359,7 @@ fn attach_endpoint_cells(
         }
     }
 
-    if let Some(&(last_x, last_y, last_layer)) = path.last() {
+    if let (Some(end), Some(&(last_x, last_y, last_layer))) = (end, path.last()) {
         let end_cell = (
             to_grid(end.x, grid_step),
             to_grid(end.y, grid_step),
