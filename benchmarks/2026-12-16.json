@@ -1,0 +1,1259 @@
+{
+  "date": "2026-12-16",
+  "upstreamTag": "v0.24.18",
+  "upstreamCommit": "e63874dfa7dd5845fb3fb1e4b51c823b40d36faf",
+  "dataset": "dataset-srj18",
+  "datasetCommit": "b38e23cb1941084d1f77c935699eff425a902db5",
+  "harnessSourceCommit": "2b586c2fdf589d4fd7efaf8bccb302ded055e8cb",
+  "defaultRouterVersion": "0.0.1182",
+  "baselinePackageVersion": "0.1.10",
+  "baselineKernelVersion": "0.24.1",
+  "checksVersion": "0.0.286",
+  "capSeconds": 30,
+  "machine": "arm64",
+  "nodeVersion": "v26.8.2",
+  "bunVersion": "1.4.2",
+  "candidateWasmSha256": "63285c4ba2eb00c570467c1a1f5c8a64be0a6c461fe0572f7f2ed61d4dd4cc4c",
+  "datasetHashes": {
+    "sample001.json": "21a09454dd05b86464cd2d882ea96de7461260bd473e67c87a0e46011e508ea9",
+    "sample002.json": "1f023bb6fe96a791160f98c845011b802db0857a4b4023407b19a4b2a830ca53",
+    "sample003.json": "c5abc751ef4ee68f0369df3d747174c527e47771fb673c61b72bbca0b93bc843",
+    "sample004.json": "be67af8cc71fb962e9c1cf6a6de00b416eb057750b52f4cdd0f95c46f930b083",
+    "sample005.json": "3027de7f902a95002172e25378e41c0c826f51e95155317dc97a55864df1b681",
+    "sample006.json": "ccaa924e0b5430bd717ea42bf45712412dba9ecd672853bb7bd3c70d69ed3608",
+    "sample007.json": "a995e7ec0bbf70d96837b56280b966d3b29e3f7c477126acd0820581106b66d5",
+    "sample008.json": "86c0bebed1bfe8396c5e1eadaa486f4711a3c9efbed35fdfa65bf092555dd9fd",
+    "sample009.json": "53167849b45863bb21382c13a0464851cdd6d2bd5a4988d9e41962b46c928556",
+    "sample010.json": "54809fdc0cee2685cab2f539bbfc6a68f0714fab47c8982f50037ccc5d32ffdb",
+    "sample011.json": "c30aee0833640f6f370ce83c0ad5fc9476d80c40442a7c69f5db6b28af168afd",
+    "sample012.json": "be78defe9bac976077fe427fe2cce0ba54dfc1397ce2a3f9bd3dc0b9f2ce394d",
+    "sample013.json": "37b01a5f7cf5ff8f3056ad2c72137085e7608f2444ddfc74d188813c6c0f2554",
+    "sample014.json": "cd4fb3f2814dc459650c17ccc21bb1d72a852ab2301fa6c389c1f82305207919",
+    "sample015.json": "cd24268f1713fc03c4c032a937d666fe6fb4d772187190d611ce4e3013a8d6fe",
+    "sample016.json": "dfefcf84ec3f1aa45eb058f31e25de646692f0f216f85bf9e98c02457e7611c8"
+  },
+  "cacheComparison": [
+    {
+      "variant": "control",
+      "solveMs": 3324.341583,
+      "cpuMicros": {
+        "user": 3311353,
+        "system": 32619
+      },
+      "traceCount": 40,
+      "geometrySha256": "f076bb68835f26da12dc7dffa8af1428d7d89e68721771781dc0dfd83bec6f2e"
+    },
+    {
+      "variant": "cached",
+      "solveMs": 2697.263708,
+      "cpuMicros": {
+        "user": 2693960,
+        "system": 27110
+      },
+      "traceCount": 40,
+      "geometrySha256": "f076bb68835f26da12dc7dffa8af1428d7d89e68721771781dc0dfd83bec6f2e"
+    },
+    {
+      "variant": "cached",
+      "solveMs": 3197.874083999999,
+      "cpuMicros": {
+        "user": 3085593,
+        "system": 31944
+      },
+      "traceCount": 40,
+      "geometrySha256": "f076bb68835f26da12dc7dffa8af1428d7d89e68721771781dc0dfd83bec6f2e"
+    },
+    {
+      "variant": "control",
+      "solveMs": 3305.581875,
+      "cpuMicros": {
+        "user": 3257048,
+        "system": 27947
+      },
+      "traceCount": 40,
+      "geometrySha256": "f076bb68835f26da12dc7dffa8af1428d7d89e68721771781dc0dfd83bec6f2e"
+    },
+    {
+      "variant": "control",
+      "solveMs": 3279.615167,
+      "cpuMicros": {
+        "user": 3231595,
+        "system": 24591
+      },
+      "traceCount": 40,
+      "geometrySha256": "f076bb68835f26da12dc7dffa8af1428d7d89e68721771781dc0dfd83bec6f2e"
+    },
+    {
+      "variant": "cached",
+      "solveMs": 2561.127666999999,
+      "cpuMicros": {
+        "user": 2529328,
+        "system": 13120
+      },
+      "traceCount": 40,
+      "geometrySha256": "f076bb68835f26da12dc7dffa8af1428d7d89e68721771781dc0dfd83bec6f2e"
+    },
+    {
+      "variant": "cached",
+      "solveMs": 2490.3694589999977,
+      "cpuMicros": {
+        "user": 2460876,
+        "system": 12096
+      },
+      "traceCount": 40,
+      "geometrySha256": "f076bb68835f26da12dc7dffa8af1428d7d89e68721771781dc0dfd83bec6f2e"
+    },
+    {
+      "variant": "control",
+      "solveMs": 3298.285667,
+      "cpuMicros": {
+        "user": 3258135,
+        "system": 15472
+      },
+      "traceCount": 40,
+      "geometrySha256": "f076bb68835f26da12dc7dffa8af1428d7d89e68721771781dc0dfd83bec6f2e"
+    }
+  ],
+  "cacheMedianMs": {
+    "control": 3301.933771,
+    "cached": 2629.1956874999996
+  },
+  "runs": [
+    {
+      "sample": "sample001.json",
+      "variant": "old",
+      "options": {
+        "gridStep": 0.1,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 115,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_0 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_6 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_53 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_11 segment 1",
+      "solveMs": 653.743125,
+      "peakRssKiB": 156416
+    },
+    {
+      "sample": "sample002.json",
+      "variant": "old",
+      "options": {
+        "gridStep": 0.1,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 224,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_4 segment 1; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_148 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_148 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_trace_9 segment 35",
+      "solveMs": 755.89075,
+      "peakRssKiB": 163584
+    },
+    {
+      "sample": "sample003.json",
+      "variant": "old",
+      "options": {
+        "gridStep": 0.1,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 103,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_5 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_6 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_46 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_2 segment 17",
+      "solveMs": 251.61595800000003,
+      "peakRssKiB": 143520
+    },
+    {
+      "sample": "sample004.json",
+      "variant": "old",
+      "options": {
+        "gridStep": 0.1,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 105,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_0 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_2 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_43 segment 1; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_2 segment 0",
+      "solveMs": 104.972708,
+      "peakRssKiB": 142048
+    },
+    {
+      "sample": "sample005.json",
+      "variant": "old",
+      "options": {
+        "gridStep": 0.1,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 142,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_2 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_59 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_62 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_2 segment 0",
+      "solveMs": 364.03083300000003,
+      "peakRssKiB": 146944
+    },
+    {
+      "sample": "sample006.json",
+      "variant": "old",
+      "options": {
+        "gridStep": 0.1,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 290,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_114 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_net_211 segment 1; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_221 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_1 segment 62",
+      "solveMs": 1044.923916,
+      "peakRssKiB": 166960
+    },
+    {
+      "sample": "sample007.json",
+      "variant": "old",
+      "options": {
+        "gridStep": 0.1,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 188,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_2 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_17 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_116 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_17 segment 0",
+      "solveMs": 362.76308300000005,
+      "peakRssKiB": 160368
+    },
+    {
+      "sample": "sample008.json",
+      "variant": "old",
+      "options": {
+        "gridStep": 0.1,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 187,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_13 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_19 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_105 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_3 segment 26",
+      "solveMs": 689.2852089999999,
+      "peakRssKiB": 166688
+    },
+    {
+      "sample": "sample009.json",
+      "variant": "old",
+      "options": {
+        "gridStep": 0.1,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 169,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_5 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_18 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_75 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_36 segment 0",
+      "solveMs": 373.02708299999995,
+      "peakRssKiB": 151168
+    },
+    {
+      "sample": "sample010.json",
+      "variant": "old",
+      "options": {
+        "gridStep": 0.1,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 154,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_0 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_9 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_69 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_1 segment 25",
+      "solveMs": 479.004208,
+      "peakRssKiB": 160320
+    },
+    {
+      "sample": "sample011.json",
+      "variant": "old",
+      "options": {
+        "gridStep": 0.1,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 213,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_1 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_56 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_76 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_5 segment 5",
+      "solveMs": 745.673584,
+      "peakRssKiB": 159984
+    },
+    {
+      "sample": "sample012.json",
+      "variant": "old",
+      "options": {
+        "gridStep": 0.1,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 295,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_4 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_101 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_131 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_0 segment 13",
+      "solveMs": 1360.271125,
+      "peakRssKiB": 206064
+    },
+    {
+      "sample": "sample013.json",
+      "variant": "old",
+      "options": {
+        "gridStep": 0.1,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 176,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_1 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_22 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_93 segment 1; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_2 segment 1",
+      "solveMs": 488.12979099999995,
+      "peakRssKiB": 160000
+    },
+    {
+      "sample": "sample014.json",
+      "variant": "old",
+      "options": {
+        "gridStep": 0.1,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 180,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_4 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_8 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_87 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_8 segment 0",
+      "solveMs": 111.068375,
+      "peakRssKiB": 144976
+    },
+    {
+      "sample": "sample015.json",
+      "variant": "old",
+      "options": {
+        "gridStep": 0.1,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 226,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_5 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_50 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_105 segment 3; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_2 segment 60",
+      "solveMs": 1744.655292,
+      "peakRssKiB": 184960
+    },
+    {
+      "sample": "sample016.json",
+      "variant": "old",
+      "options": {
+        "gridStep": 0.1,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 129,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_1 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_1 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_67 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_0 segment 14",
+      "solveMs": 542.772958,
+      "peakRssKiB": 154688
+    },
+    {
+      "sample": "sample001.json",
+      "variant": "final",
+      "options": {
+        "gridStep": 0.1,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 115,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_0 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_6 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_53 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_11 segment 1",
+      "solveMs": 618.0411660000001,
+      "peakRssKiB": 151456
+    },
+    {
+      "sample": "sample002.json",
+      "variant": "final",
+      "options": {
+        "gridStep": 0.1,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 224,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_4 segment 1; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_148 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_148 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_trace_9 segment 35",
+      "solveMs": 782.7709580000001,
+      "peakRssKiB": 165440
+    },
+    {
+      "sample": "sample003.json",
+      "variant": "final",
+      "options": {
+        "gridStep": 0.1,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 103,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_5 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_6 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_46 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_2 segment 17",
+      "solveMs": 272.78262499999994,
+      "peakRssKiB": 143488
+    },
+    {
+      "sample": "sample004.json",
+      "variant": "final",
+      "options": {
+        "gridStep": 0.1,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 105,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_0 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_2 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_43 segment 1; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_2 segment 0",
+      "solveMs": 115.506833,
+      "peakRssKiB": 141984
+    },
+    {
+      "sample": "sample005.json",
+      "variant": "final",
+      "options": {
+        "gridStep": 0.1,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 142,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_2 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_59 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_62 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_2 segment 0",
+      "solveMs": 380.743667,
+      "peakRssKiB": 148672
+    },
+    {
+      "sample": "sample006.json",
+      "variant": "final",
+      "options": {
+        "gridStep": 0.1,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 290,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_114 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_net_211 segment 1; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_221 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_1 segment 62",
+      "solveMs": 1126.969916,
+      "peakRssKiB": 168240
+    },
+    {
+      "sample": "sample007.json",
+      "variant": "final",
+      "options": {
+        "gridStep": 0.1,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 188,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_2 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_17 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_116 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_17 segment 0",
+      "solveMs": 388.4295,
+      "peakRssKiB": 160464
+    },
+    {
+      "sample": "sample008.json",
+      "variant": "final",
+      "options": {
+        "gridStep": 0.1,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 187,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_13 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_19 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_105 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_3 segment 26",
+      "solveMs": 700.038166,
+      "peakRssKiB": 161600
+    },
+    {
+      "sample": "sample009.json",
+      "variant": "final",
+      "options": {
+        "gridStep": 0.1,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 169,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_5 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_18 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_75 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_36 segment 0",
+      "solveMs": 373.012375,
+      "peakRssKiB": 157168
+    },
+    {
+      "sample": "sample010.json",
+      "variant": "final",
+      "options": {
+        "gridStep": 0.1,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 154,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_0 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_9 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_69 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_1 segment 25",
+      "solveMs": 537.334542,
+      "peakRssKiB": 157808
+    },
+    {
+      "sample": "sample011.json",
+      "variant": "final",
+      "options": {
+        "gridStep": 0.1,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 213,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_1 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_56 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_76 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_5 segment 5",
+      "solveMs": 870.4003329999999,
+      "peakRssKiB": 156080
+    },
+    {
+      "sample": "sample012.json",
+      "variant": "final",
+      "options": {
+        "gridStep": 0.1,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 295,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_4 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_101 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_131 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_0 segment 13",
+      "solveMs": 1518.195958,
+      "peakRssKiB": 205568
+    },
+    {
+      "sample": "sample013.json",
+      "variant": "final",
+      "options": {
+        "gridStep": 0.1,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 176,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_1 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_22 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_93 segment 1; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_2 segment 1",
+      "solveMs": 547.2887920000001,
+      "peakRssKiB": 158640
+    },
+    {
+      "sample": "sample014.json",
+      "variant": "final",
+      "options": {
+        "gridStep": 0.1,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 180,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_4 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_8 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_87 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_8 segment 0",
+      "solveMs": 114.663666,
+      "peakRssKiB": 144288
+    },
+    {
+      "sample": "sample015.json",
+      "variant": "final",
+      "options": {
+        "gridStep": 0.1,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 226,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_5 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_50 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_105 segment 3; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_2 segment 60",
+      "solveMs": 1843.243708,
+      "peakRssKiB": 186240
+    },
+    {
+      "sample": "sample016.json",
+      "variant": "final",
+      "options": {
+        "gridStep": 0.1,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 129,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_1 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_1 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_67 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_0 segment 14",
+      "solveMs": 571.311375,
+      "peakRssKiB": 156848
+    },
+    {
+      "sample": "sample001.json",
+      "variant": "old-fine",
+      "options": {
+        "gridStep": 0.05,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 115,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_5 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_53 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_51 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_11 segment 12",
+      "solveMs": 5769.464125,
+      "peakRssKiB": 166400
+    },
+    {
+      "sample": "sample002.json",
+      "variant": "old-fine",
+      "solved": false,
+      "error": "timeout",
+      "elapsedSeconds": 30.009350792000003
+    },
+    {
+      "sample": "sample003.json",
+      "variant": "old-fine",
+      "options": {
+        "gridStep": 0.05,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 103,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_7 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_16 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_46 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_2 segment 17",
+      "solveMs": 1018.8760420000001,
+      "peakRssKiB": 170304
+    },
+    {
+      "sample": "sample004.json",
+      "variant": "old-fine",
+      "options": {
+        "gridStep": 0.05,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 105,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_1 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_2 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_31 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_2 segment 0",
+      "solveMs": 443.877708,
+      "peakRssKiB": 152704
+    },
+    {
+      "sample": "sample005.json",
+      "variant": "old-fine",
+      "options": {
+        "gridStep": 0.05,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 142,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_60 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_0 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_40 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_3 segment 14",
+      "solveMs": 9478.934625,
+      "peakRssKiB": 205232
+    },
+    {
+      "sample": "sample006.json",
+      "variant": "old-fine",
+      "options": {
+        "gridStep": 0.05,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 290,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_135 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_143 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_151 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_24 segment 2",
+      "solveMs": 7551.219291,
+      "peakRssKiB": 181712
+    },
+    {
+      "sample": "sample007.json",
+      "variant": "old-fine",
+      "options": {
+        "gridStep": 0.05,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 188,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_7 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_54 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_58 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_57 segment 2",
+      "solveMs": 13910.823833,
+      "peakRssKiB": 214624
+    },
+    {
+      "sample": "sample008.json",
+      "variant": "old-fine",
+      "options": {
+        "gridStep": 0.05,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 187,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_15 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_105 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_105 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_3 segment 83",
+      "solveMs": 2762.928084,
+      "peakRssKiB": 187680
+    },
+    {
+      "sample": "sample009.json",
+      "variant": "old-fine",
+      "options": {
+        "gridStep": 0.05,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 169,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_5 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_18 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_73 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_36 segment 0",
+      "solveMs": 1404.042792,
+      "peakRssKiB": 175968
+    },
+    {
+      "sample": "sample010.json",
+      "variant": "old-fine",
+      "options": {
+        "gridStep": 0.05,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 154,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_10 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_15 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_57 segment 1; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_47 segment 0",
+      "solveMs": 8290.887792,
+      "peakRssKiB": 224416
+    },
+    {
+      "sample": "sample011.json",
+      "variant": "old-fine",
+      "options": {
+        "gridStep": 0.05,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 213,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_130 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_2 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_42 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_5 segment 5",
+      "solveMs": 10536.601208,
+      "peakRssKiB": 177696
+    },
+    {
+      "sample": "sample012.json",
+      "variant": "old-fine",
+      "options": {
+        "gridStep": 0.05,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 295,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_23 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_53 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_127 segment 1; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_0 segment 13",
+      "solveMs": 11812.3705,
+      "peakRssKiB": 251808
+    },
+    {
+      "sample": "sample013.json",
+      "variant": "old-fine",
+      "options": {
+        "gridStep": 0.05,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 176,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_1 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_79 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_93 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_2 segment 1",
+      "solveMs": 1561.401375,
+      "peakRssKiB": 187504
+    },
+    {
+      "sample": "sample014.json",
+      "variant": "old-fine",
+      "options": {
+        "gridStep": 0.05,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 180,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_4 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_64 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_87 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_8 segment 58",
+      "solveMs": 2578.633584,
+      "peakRssKiB": 175856
+    },
+    {
+      "sample": "sample015.json",
+      "variant": "old-fine",
+      "options": {
+        "gridStep": 0.05,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 226,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_36 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_57 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_98 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_2 segment 14",
+      "solveMs": 11607.155832999999,
+      "peakRssKiB": 225088
+    },
+    {
+      "sample": "sample016.json",
+      "variant": "old-fine",
+      "options": {
+        "gridStep": 0.05,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 129,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_22 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_56 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_59 segment 1; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_6 segment 4",
+      "solveMs": 4862.231916,
+      "peakRssKiB": 163856
+    },
+    {
+      "sample": "sample001.json",
+      "variant": "final-fine",
+      "options": {
+        "gridStep": 0.05,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 115,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_5 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_53 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_51 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_11 segment 12",
+      "solveMs": 5615.014292,
+      "peakRssKiB": 183536
+    },
+    {
+      "sample": "sample002.json",
+      "variant": "final-fine",
+      "solved": false,
+      "error": "timeout",
+      "elapsedSeconds": 30.013006209
+    },
+    {
+      "sample": "sample003.json",
+      "variant": "final-fine",
+      "options": {
+        "gridStep": 0.05,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 103,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_7 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_16 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_46 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_2 segment 17",
+      "solveMs": 1222.230708,
+      "peakRssKiB": 168480
+    },
+    {
+      "sample": "sample004.json",
+      "variant": "final-fine",
+      "options": {
+        "gridStep": 0.05,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 105,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_1 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_2 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_31 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_2 segment 0",
+      "solveMs": 485.109916,
+      "peakRssKiB": 152096
+    },
+    {
+      "sample": "sample005.json",
+      "variant": "final-fine",
+      "options": {
+        "gridStep": 0.05,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 142,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_60 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_0 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_40 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_3 segment 14",
+      "solveMs": 10809.57225,
+      "peakRssKiB": 204720
+    },
+    {
+      "sample": "sample006.json",
+      "variant": "final-fine",
+      "options": {
+        "gridStep": 0.05,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 290,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_135 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_143 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_151 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_24 segment 2",
+      "solveMs": 8117.388083999999,
+      "peakRssKiB": 172784
+    },
+    {
+      "sample": "sample007.json",
+      "variant": "final-fine",
+      "options": {
+        "gridStep": 0.05,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 188,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_7 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_54 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_58 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_57 segment 2",
+      "solveMs": 14501.003708,
+      "peakRssKiB": 197568
+    },
+    {
+      "sample": "sample008.json",
+      "variant": "final-fine",
+      "options": {
+        "gridStep": 0.05,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 187,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_15 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_105 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_105 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_3 segment 83",
+      "solveMs": 2954.219458,
+      "peakRssKiB": 187616
+    },
+    {
+      "sample": "sample009.json",
+      "variant": "final-fine",
+      "options": {
+        "gridStep": 0.05,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 169,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_5 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_18 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_73 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_36 segment 0",
+      "solveMs": 1712.186,
+      "peakRssKiB": 172272
+    },
+    {
+      "sample": "sample010.json",
+      "variant": "final-fine",
+      "options": {
+        "gridStep": 0.05,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 154,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_10 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_15 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_57 segment 1; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_47 segment 0",
+      "solveMs": 10854.421208,
+      "peakRssKiB": 180768
+    },
+    {
+      "sample": "sample011.json",
+      "variant": "final-fine",
+      "options": {
+        "gridStep": 0.05,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 213,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_130 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_2 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_42 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_5 segment 5",
+      "solveMs": 11174.941375,
+      "peakRssKiB": 185664
+    },
+    {
+      "sample": "sample012.json",
+      "variant": "final-fine",
+      "options": {
+        "gridStep": 0.05,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 295,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_23 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_53 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_127 segment 1; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_0 segment 13",
+      "solveMs": 12267.579167,
+      "peakRssKiB": 247552
+    },
+    {
+      "sample": "sample013.json",
+      "variant": "final-fine",
+      "options": {
+        "gridStep": 0.05,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 176,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_1 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_79 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_93 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_2 segment 1",
+      "solveMs": 1564.05625,
+      "peakRssKiB": 186496
+    },
+    {
+      "sample": "sample014.json",
+      "variant": "final-fine",
+      "options": {
+        "gridStep": 0.05,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 180,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_4 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_64 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_87 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_8 segment 58",
+      "solveMs": 2434.487208,
+      "peakRssKiB": 173792
+    },
+    {
+      "sample": "sample015.json",
+      "variant": "final-fine",
+      "options": {
+        "gridStep": 0.05,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 226,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_36 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_57 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_98 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_2 segment 14",
+      "solveMs": 11432.171834,
+      "peakRssKiB": 227536
+    },
+    {
+      "sample": "sample016.json",
+      "variant": "final-fine",
+      "options": {
+        "gridStep": 0.05,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 129,
+      "solved": false,
+      "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_22 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_56 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_59 segment 1; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_6 segment 4",
+      "solveMs": 4133.599375,
+      "peakRssKiB": 166944
+    },
+    {
+      "sample": "sample001.json",
+      "variant": "default",
+      "options": {
+        "gridStep": 0.1,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 115,
+      "solveMs": 3758.7224589999996,
+      "traceCount": 205,
+      "traceLength": 2204.5718536214727,
+      "viaCount": 158,
+      "drcErrors": [],
+      "solved": true,
+      "peakRssKiB": 932608
+    },
+    {
+      "sample": "sample002.json",
+      "variant": "default",
+      "options": {
+        "gridStep": 0.1,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 224,
+      "solveMs": 29369.677375,
+      "traceCount": 244,
+      "traceLength": 4736.24153511219,
+      "viaCount": 547,
+      "drcErrors": [],
+      "solved": true,
+      "peakRssKiB": 1868912
+    },
+    {
+      "sample": "sample003.json",
+      "variant": "default",
+      "options": {
+        "gridStep": 0.1,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 103,
+      "solveMs": 3486.802458,
+      "traceCount": 145,
+      "traceLength": 882.4585926566818,
+      "viaCount": 82,
+      "drcErrors": [],
+      "solved": true,
+      "peakRssKiB": 936064
+    },
+    {
+      "sample": "sample004.json",
+      "variant": "default",
+      "options": {
+        "gridStep": 0.1,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 105,
+      "solveMs": 12428.536791,
+      "traceCount": 114,
+      "traceLength": 985.4107684337342,
+      "viaCount": 133,
+      "drcErrors": [],
+      "solved": true,
+      "peakRssKiB": 1077088
+    },
+    {
+      "sample": "sample005.json",
+      "variant": "default",
+      "options": {
+        "gridStep": 0.1,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 142,
+      "solveMs": 3488.15025,
+      "traceCount": 172,
+      "traceLength": 2001.9631353290054,
+      "viaCount": 142,
+      "drcErrors": [],
+      "solved": true,
+      "peakRssKiB": 734624
+    },
+    {
+      "sample": "sample006.json",
+      "variant": "default",
+      "solved": false,
+      "error": "timeout",
+      "elapsedSeconds": 30.15692420800002
+    },
+    {
+      "sample": "sample007.json",
+      "variant": "default",
+      "options": {
+        "gridStep": 0.1,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 188,
+      "solveMs": 6602.019416,
+      "traceCount": 263,
+      "traceLength": 2554.055441335674,
+      "viaCount": 200,
+      "drcErrors": [],
+      "solved": true,
+      "peakRssKiB": 969168
+    },
+    {
+      "sample": "sample008.json",
+      "variant": "default",
+      "options": {
+        "gridStep": 0.1,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 187,
+      "solveMs": 14987.832957999999,
+      "traceCount": 361,
+      "traceLength": 1874.0345972908394,
+      "viaCount": 276,
+      "drcErrors": [],
+      "solved": true,
+      "peakRssKiB": 1652128
+    },
+    {
+      "sample": "sample009.json",
+      "variant": "default",
+      "options": {
+        "gridStep": 0.1,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 169,
+      "solveMs": 5452.428792,
+      "traceCount": 256,
+      "traceLength": 1276.7872065463396,
+      "viaCount": 116,
+      "drcErrors": [],
+      "solved": true,
+      "peakRssKiB": 1260544
+    },
+    {
+      "sample": "sample010.json",
+      "variant": "default",
+      "options": {
+        "gridStep": 0.1,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 154,
+      "solveMs": 5542.604375,
+      "traceCount": 310,
+      "traceLength": 1667.6646219579231,
+      "viaCount": 158,
+      "drcErrors": [],
+      "solved": true,
+      "peakRssKiB": 1261296
+    },
+    {
+      "sample": "sample011.json",
+      "variant": "default",
+      "options": {
+        "gridStep": 0.1,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 213,
+      "solveMs": 5629.505834,
+      "traceCount": 289,
+      "traceLength": 1866.0441289211224,
+      "viaCount": 185,
+      "drcErrors": [],
+      "solved": true,
+      "peakRssKiB": 1289472
+    },
+    {
+      "sample": "sample012.json",
+      "variant": "default",
+      "options": {
+        "gridStep": 0.1,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 295,
+      "solveMs": 16966.627375,
+      "traceCount": 504,
+      "traceLength": 5498.746042539155,
+      "viaCount": 298,
+      "drcErrors": [],
+      "solved": true,
+      "peakRssKiB": 2448912
+    },
+    {
+      "sample": "sample013.json",
+      "variant": "default",
+      "options": {
+        "gridStep": 0.1,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 176,
+      "solveMs": 12589.804916,
+      "traceCount": 238,
+      "traceLength": 1664.4899695955596,
+      "viaCount": 188,
+      "drcErrors": [],
+      "solved": true,
+      "peakRssKiB": 1721680
+    },
+    {
+      "sample": "sample014.json",
+      "variant": "default",
+      "solved": false,
+      "error": "timeout",
+      "elapsedSeconds": 30.03614216599999
+    },
+    {
+      "sample": "sample015.json",
+      "variant": "default",
+      "options": {
+        "gridStep": 0.1,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 226,
+      "solveMs": 28504.779333,
+      "traceCount": 461,
+      "traceLength": 2231.9783100704253,
+      "viaCount": 316,
+      "drcErrors": [],
+      "solved": true,
+      "peakRssKiB": 2871424
+    },
+    {
+      "sample": "sample016.json",
+      "variant": "default",
+      "options": {
+        "gridStep": 0.1,
+        "clearance": 0.2,
+        "maxIterations": 300000
+      },
+      "connections": 129,
+      "solveMs": 7980.714667,
+      "traceCount": 269,
+      "traceLength": 980.6678364048748,
+      "viaCount": 102,
+      "drcErrors": [],
+      "solved": true,
+      "peakRssKiB": 1320400
+    }
+  ],
+  "lockedIntegrationRuntime": "0.0.1757",
+  "additionalIntegrationRuntime": "0.0.3366"
+}
