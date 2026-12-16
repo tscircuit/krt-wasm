@@ -449,34 +449,41 @@ fn route_connections_with_order(
             })?;
             let path = attach_endpoint_cells(path, start, end, options.grid_step);
 
+            routed_trace_geometry.push(RoutedTraceGeometry {
+                via_positions: get_path_via_positions(&path),
+                cells: path.clone(),
+                trace_width: width,
+                via_pad_diameter,
+                connection_ids: connection_ids.clone(),
+            });
             if segment_index == 0 {
-                full_path.extend(path);
+                full_path.extend(path.iter().copied());
             } else {
-                full_path.extend(path.into_iter().skip(1));
+                full_path.extend(path.iter().copied().skip(1));
             }
+            let mut output_path = path;
+            if route_plan_item.reverse_direction {
+                output_path.reverse();
+            }
+            let base_id = connection.source_trace_id.clone()
+                .unwrap_or_else(|| format!("kicad_rust_wasm_trace_{}", connection.name));
+            let pcb_trace_id = if route_points.len() > 2 {
+                format!("{base_id}_segment_{segment_index}")
+            } else {
+                base_id
+            };
+            // A PCB trace describes one continuous terminal-to-terminal branch.
+            // Keep intermediate terminals as actual trace endpoints so consumers
+            // can recover the connection graph without treating a net as a wire.
+            traces.push(SimplifiedPcbTrace {
+                trace_type: "pcb_trace",
+                pcb_trace_id,
+                connection_name: connection.name.clone(),
+                route: grid_path_to_route(&output_path, options.grid_step, width, &layer_names),
+            });
         }
+        routed_paths.insert(connection.name.clone(), full_path);
 
-        routed_trace_geometry.push(RoutedTraceGeometry {
-            via_positions: get_path_via_positions(&full_path),
-            cells: full_path.clone(),
-            trace_width: width,
-            via_pad_diameter,
-            connection_ids,
-        });
-        routed_paths.insert(connection.name.clone(), full_path.clone());
-        if route_plan_item.reverse_direction {
-            full_path.reverse();
-        }
-
-        traces.push(SimplifiedPcbTrace {
-            trace_type: "pcb_trace",
-            pcb_trace_id: connection
-                .source_trace_id
-                .clone()
-                .unwrap_or_else(|| format!("kicad_rust_wasm_trace_{}", connection.name)),
-            connection_name: connection.name.clone(),
-            route: grid_path_to_route(&full_path, options.grid_step, width, &layer_names),
-        });
     }
 
     Ok(traces)
