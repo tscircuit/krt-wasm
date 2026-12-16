@@ -25,8 +25,9 @@ test("benchmark invokes its selected KRT module and records its version", async 
     const input = join(dir, "input.json")
     await writeFile(input, JSON.stringify({connections: []}))
     const output = join(dir, "result.json")
+    for (const krtMode of ["native", "adapter"]) {
     const child = Bun.spawn([process.execPath, resolve(import.meta.dir, "../benchmarks/worker.ts"),
-      "selected", selected, input, output, "0.1", dir, "unused"], {
+      "selected", selected, input, output, "0.1", dir, "unused", JSON.stringify({ krtMode })], {
       stdout: "pipe", stderr: "pipe",
     })
     expect(await child.exited).toBe(0)
@@ -35,6 +36,7 @@ test("benchmark invokes its selected KRT module and records its version", async 
     expect(result.loadedKrtModule).toBe(selected)
     expect(result.solved).toBe(false)
     expect(result.error).toContain("selected-module-invoked")
+    }
   } finally {
     await rm(dir, { recursive: true, force: true })
   }

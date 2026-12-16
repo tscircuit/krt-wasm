@@ -1,4 +1,5 @@
 import { resolve, join } from "node:path";
+import { createHash } from "node:crypto";
 import { readFile, mkdtemp, writeFile, rm } from "node:fs/promises";
 import type { SimpleRouteJson, SimplifiedPcbTrace } from "tscircuit";
 
@@ -14,7 +15,9 @@ const result: {
 	variant: string;
 	loadedKrtVersion?: string;
 	loadedKrtModule?: string;
-	options: { gridStep: number; clearance: number; maxIterations: number };
+	loadedKrtModuleSha256?: string;
+	krtMode?: string;
+	options: { gridStep: number; clearance: number; maxIterations: number; maxRouteAttempts: number };
 	connections: number;
 	solved?: boolean;
 	solveMs?: number;
@@ -31,6 +34,7 @@ const result: {
 		gridStep: Number(gridArg),
 		clearance: benchmarkOptions.clearance ?? input.defaultObstacleMargin ?? 0.2,
 		maxIterations: benchmarkOptions.maxIterations ?? 300000,
+		maxRouteAttempts: benchmarkOptions.maxRouteAttempts ?? 12,
 	},
 	connections: input.connections.length,
 };
@@ -52,25 +56,33 @@ try {
 			cacheProvider: null,
 		});
 	} else {
-		// Bun runtime resolution hooks do not replace ordinary file imports.
-		// Copy this adapter with an explicit import so the selected build is used
-		// by both the version probe and the actual routing call.
 		const modulePath = resolve(variant);
 		const krt = await import(modulePath);
 		result.loadedKrtVersion = krt.getKiCadRoutingToolsVersion();
 		result.loadedKrtModule = modulePath;
-		const wrapperPath = resolve(sourceRouter, "lib/testing/KrtAutoroutingPipelineSolver.ts");
-		const wrapper = await readFile(wrapperPath, "utf8");
-		const importName = '"@tscircuit/krt-wasm"';
-		if (wrapper.split(importName).length !== 2)
-			throw Error("Expected exactly one KRT import in the source adapter");
-		temporaryWrapperDirectory = await mkdtemp(join(resolve(sourceRouter, "lib/testing"), ".krt-benchmark-"));
-		const selectedWrapperPath = join(temporaryWrapperDirectory, "solver.ts");
-		await writeFile(selectedWrapperPath, wrapper.replace(importName, JSON.stringify(modulePath)));
-		const { KrtAutoroutingPipelineSolver } = await import(selectedWrapperPath);
-		solver = new KrtAutoroutingPipelineSolver(input, {
-			krtOptions: result.options,
-		});
+		result.loadedKrtModuleSha256 = createHash("sha256").update(await readFile(modulePath)).digest("hex");
+		result.krtMode = benchmarkOptions.krtMode ?? "native";
+		if (result.krtMode === "native") {
+			// Consume native SRJ verbatim, as the production GenericLocalAutorouter does.
+			const traces = new krt.KiCadRoutingToolsAutorouter(input, result.options).solveSync();
+			solver = { solved: true, failed: false, solve() {},
+				getOutputSimplifiedPcbTraces: () => traces };
+		} else if (result.krtMode === "adapter") {
+			// Use an explicit import in the legacy adapter; Bun runtime resolution
+			// hooks do not replace ordinary file imports.
+			const wrapperPath = resolve(sourceRouter, "lib/testing/KrtAutoroutingPipelineSolver.ts");
+			const wrapper = await readFile(wrapperPath, "utf8");
+			const importName = '"@tscircuit/krt-wasm"';
+			if (wrapper.split(importName).length !== 2)
+				throw Error("Expected exactly one KRT import in the source adapter");
+			temporaryWrapperDirectory = await mkdtemp(join(resolve(sourceRouter, "lib/testing"), ".krt-benchmark-"));
+			const selectedWrapperPath = join(temporaryWrapperDirectory, "solver.ts");
+			await writeFile(selectedWrapperPath, wrapper.replace(importName, JSON.stringify(modulePath)));
+			const { KrtAutoroutingPipelineSolver } = await import(selectedWrapperPath);
+			solver = new KrtAutoroutingPipelineSolver(input, { krtOptions: result.options });
+		} else {
+			throw Error(`Unknown KRT mode ${result.krtMode}`);
+		}
 	}
 	solver.solve();
 	if (!solver.solved || solver.failed)
