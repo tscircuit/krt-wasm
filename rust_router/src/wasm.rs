@@ -267,6 +267,7 @@ struct RoutedTraceGeometry {
     trace_width: f64,
     via_pad_diameter: f64,
     connection_ids: Vec<String>,
+    anchor: Option<String>,
 }
 
 #[wasm_bindgen(js_name = routeSimpleRouteJson)]
@@ -342,6 +343,7 @@ fn route_connections_with_order(
     let layer_names = get_layer_names(layer_count);
     let mut routed_trace_geometry = preloaded_trace_geometry(input, options, layer_count)?;
     let mut routed_paths: HashMap<String, Vec<(i32, i32, u8)>> = HashMap::new();
+    let mut physical_components: HashMap<String, String> = HashMap::new();
     let mut traces = Vec::new();
     let route_plan = build_route_plan(input, strategy)?;
     let via_pad_diameter = get_via_pad_diameter(input);
@@ -363,8 +365,15 @@ fn route_connections_with_order(
         };
 
         for segment_index in 0..(route_points.len() - 1) {
-            let start = route_points[segment_index];
+            let start = route_points[0];
             let end = route_points[segment_index + 1];
+            let start_key = terminal_key(start);
+            let end_key = terminal_key(end);
+            let start_root = physical_root(&physical_components, &start_key);
+            let end_root = physical_root(&physical_components, &end_key);
+            if start_root == end_root {
+                continue;
+            }
             let mut obstacles = build_obstacle_map(
                 input,
                 options,
@@ -375,7 +384,23 @@ fn route_connections_with_order(
                 via_pad_diameter,
             );
 
-            let mut sources = point_states(input, start, layer_count, &layer_names, options.grid_step);
+            let mut sources = Vec::new();
+            for geometry in &routed_trace_geometry {
+                if geometry.anchor.as_ref().is_some_and(|anchor|
+                    physical_root(&physical_components, anchor) == start_root) {
+                    // Keep branch endpoints on connected terminals so PCB
+                    // consumers can recover every junction from trace endpoints.
+                    if let Some(cell) = geometry.cells.first() { sources.push(*cell); }
+                    if let Some(cell) = geometry.cells.last() { sources.push(*cell); }
+                }
+            }
+            let joins_existing_copper = !sources.is_empty();
+            if !joins_existing_copper {
+                sources = point_states(input, start, layer_count, &layer_names, options.grid_step);
+            } else {
+                sources.sort_unstable();
+                sources.dedup();
+            }
             let mut targets = point_states(input, end, layer_count, &layer_names, options.grid_step);
             // A terminal escape cannot override another net's copper clearance.
             // The input pad's own net is already excluded from the obstacle map.
@@ -447,7 +472,14 @@ fn route_connections_with_order(
                     connection.name, segment_index
                 ))
             })?;
-            let path = attach_endpoint_cells(path, start, end, options.grid_step);
+            let path = attach_endpoint_cells(path,
+                if joins_existing_copper { None } else { Some(start) }, end, options.grid_step);
+            if path.len() < 2 {
+                physical_components.insert(end_root, start_root);
+                continue;
+            }
+            physical_components.insert(end_root, start_root);
+
 
             routed_trace_geometry.push(RoutedTraceGeometry {
                 via_positions: get_path_via_positions(&path),
@@ -455,6 +487,7 @@ fn route_connections_with_order(
                 trace_width: width,
                 via_pad_diameter,
                 connection_ids: connection_ids.clone(),
+                anchor: Some(start_key),
             });
             if segment_index == 0 {
                 full_path.extend(path.iter().copied());
@@ -487,6 +520,19 @@ fn route_connections_with_order(
     }
 
     Ok(traces)
+}
+
+fn terminal_key(point: &RoutePoint) -> String {
+    point.point_id.clone().or_else(|| point.pcb_port_id.clone()).unwrap_or_else(||
+        format!("{}:{}:{}", point.x, point.y, point.layer.as_deref().unwrap_or("all")))
+}
+
+fn physical_root(components: &HashMap<String, String>, key: &str) -> String {
+    let mut root = key;
+    while let Some(parent) = components.get(root) {
+        root = parent;
+    }
+    root.to_owned()
 }
 
 fn build_route_plan(
@@ -793,7 +839,7 @@ fn preloaded_trace_geometry(
         cells.dedup();
         let connection_ids = trace.connection_name.iter().chain(trace.source_trace_id.iter()).cloned().collect();
         geometry.push(RoutedTraceGeometry { cells, via_positions, trace_width: width,
-            via_pad_diameter: trace.via_diameter.unwrap_or_else(|| get_via_pad_diameter(input)), connection_ids });
+            via_pad_diameter: trace.via_diameter.unwrap_or_else(|| get_via_pad_diameter(input)), connection_ids, anchor: None });
     }
     Ok(geometry)
 }
@@ -1148,11 +1194,11 @@ fn push_unique_state(states: &mut Vec<(i32, i32, u8)>, gx: i32, gy: i32, layer: 
 
 fn attach_endpoint_cells(
     mut path: Vec<(i32, i32, u8)>,
-    start: &RoutePoint,
+    start: Option<&RoutePoint>,
     end: &RoutePoint,
     grid_step: f64,
 ) -> Vec<(i32, i32, u8)> {
-    if let Some(&(first_x, first_y, first_layer)) = path.first() {
+    if let (Some(start), Some(&(first_x, first_y, first_layer))) = (start, path.first()) {
         let start_cell = (
             to_grid(start.x, grid_step),
             to_grid(start.y, grid_step),
