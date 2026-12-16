@@ -175,10 +175,6 @@ function expandObstacleConnectedToSameNetIds(
   input: SimpleRouteJson,
 ): SimpleRouteJson {
   const obstacles = input.obstacles
-  if (!Array.isArray(obstacles) || obstacles.length === 0) {
-    return input
-  }
-
   const parent = new Map<string, string>()
 
   for (const obstacle of obstacles) {
@@ -189,6 +185,15 @@ function expandObstacleConnectedToSameNetIds(
     for (let i = 1; i < connectedTo.length; i++) {
       unionSameNetIds(parent, connectedTo[0], connectedTo[i])
     }
+  }
+
+  // Source connections define electrical identity too. Give routed copper
+  // the same canonical net identity already used for pad obstacles.
+  for (const connection of input.connections) {
+    const ids = [connection.name, connection.source_trace_id, connection.rootConnectionName,
+      ...connection.pointsToConnect.flatMap(point => [point.pointId, point.pcb_port_id])]
+      .filter((id): id is string => typeof id === "string")
+    for (const id of ids) unionSameNetIds(parent, connection.name, id)
   }
 
   const idsByRoot = new Map<string, string[]>()
@@ -202,7 +207,6 @@ function expandObstacleConnectedToSameNetIds(
     }
   }
 
-  let changed = false
   const normalizedObstacles = obstacles.map((obstacle) => {
     const connectedTo = getConnectedToIds(obstacle)
     if (connectedTo.length === 0) return obstacle
@@ -211,18 +215,24 @@ function expandObstacleConnectedToSameNetIds(
       idsByRoot.get(getSameNetRoot(parent, connectedTo[0])) ?? connectedTo
     if (sameNetIds.length === connectedTo.length) return obstacle
 
-    changed = true
     return {
       ...obstacle,
       connectedTo: sameNetIds,
     }
   })
 
-  if (!changed) return input
-
   return {
     ...input,
     obstacles: normalizedObstacles,
+    connections: input.connections.map(connection => ({
+      ...connection,
+      rootConnectionName: getSameNetRoot(parent, connection.name),
+    })),
+    traces: input.traces?.map(trace => ({
+      ...trace,
+      connection_name: typeof trace.connection_name === "string" && parent.has(trace.connection_name)
+        ? getSameNetRoot(parent, trace.connection_name) : trace.connection_name,
+    })),
   }
 }
 
