@@ -1,24 +1,19 @@
-import { resolve } from "node:path";
+import { resolve, join } from "node:path";
+import { readFile, mkdtemp, writeFile, rm } from "node:fs/promises";
 import type { SimpleRouteJson, SimplifiedPcbTrace } from "tscircuit";
 
-const [variantName, variant, file, out, gridArg, sourceRouter, defaultRuntime] =
+const [variantName, variant, file, out, gridArg, sourceRouter, defaultRuntime, optionsArg] =
 	process.argv.slice(2);
-if (variant !== "default")
-	Bun.plugin({
-		name: "benchmark-krt",
-		setup(build) {
-			build.onResolve({ filter: /^@tscircuit\/krt-wasm$/ }, () => ({
-				path: resolve(variant),
-			}));
-		},
-	});
 const { evaluateRelaxedDrc } = await import(
 	resolve(sourceRouter, "lib/testing/evaluate-relaxed-drc.ts")
 );
 const input = (await Bun.file(file).json()) as SimpleRouteJson;
+const benchmarkOptions = JSON.parse(optionsArg ?? "{}");
 const result: {
 	sample: string | undefined;
 	variant: string;
+	loadedKrtVersion?: string;
+	loadedKrtModule?: string;
 	options: { gridStep: number; clearance: number; maxIterations: number };
 	connections: number;
 	solved?: boolean;
@@ -34,12 +29,13 @@ const result: {
 	variant: variantName,
 	options: {
 		gridStep: Number(gridArg),
-		clearance: input.defaultObstacleMargin ?? 0.2,
-		maxIterations: 300000,
+		clearance: benchmarkOptions.clearance ?? input.defaultObstacleMargin ?? 0.2,
+		maxIterations: benchmarkOptions.maxIterations ?? 300000,
 	},
 	connections: input.connections.length,
 };
 const start = performance.now();
+let temporaryWrapperDirectory: string | undefined;
 let solver: {
 	solve(): void;
 	solved: boolean;
@@ -56,9 +52,22 @@ try {
 			cacheProvider: null,
 		});
 	} else {
-		const { KrtAutoroutingPipelineSolver } = await import(
-			resolve(sourceRouter, "lib/testing/KrtAutoroutingPipelineSolver.ts")
-		);
+		// Bun runtime resolution hooks do not replace ordinary file imports.
+		// Copy this adapter with an explicit import so the selected build is used
+		// by both the version probe and the actual routing call.
+		const modulePath = resolve(variant);
+		const krt = await import(modulePath);
+		result.loadedKrtVersion = krt.getKiCadRoutingToolsVersion();
+		result.loadedKrtModule = modulePath;
+		const wrapperPath = resolve(sourceRouter, "lib/testing/KrtAutoroutingPipelineSolver.ts");
+		const wrapper = await readFile(wrapperPath, "utf8");
+		const importName = '"@tscircuit/krt-wasm"';
+		if (wrapper.split(importName).length !== 2)
+			throw Error("Expected exactly one KRT import in the source adapter");
+		temporaryWrapperDirectory = await mkdtemp(join(resolve(sourceRouter, "lib/testing"), ".krt-benchmark-"));
+		const selectedWrapperPath = join(temporaryWrapperDirectory, "solver.ts");
+		await writeFile(selectedWrapperPath, wrapper.replace(importName, JSON.stringify(modulePath)));
+		const { KrtAutoroutingPipelineSolver } = await import(selectedWrapperPath);
 		solver = new KrtAutoroutingPipelineSolver(input, {
 			krtOptions: result.options,
 		});
@@ -106,5 +115,7 @@ try {
 	result.error = String(e);
 	result.solveMs = performance.now() - start;
 }
+if (temporaryWrapperDirectory)
+	await rm(temporaryWrapperDirectory, { recursive: true, force: true });
 result.peakRssKiB = process.resourceUsage().maxRSS;
 await Bun.write(out, JSON.stringify(result, null, 2));

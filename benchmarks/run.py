@@ -11,6 +11,8 @@ parser.add_argument("--default-runtime", type=Path, required=True)
 parser.add_argument("--dataset", type=Path, required=True)
 parser.add_argument("--router", action="append", required=True, help="NAME=/absolute/path/to/dist/index.js, or NAME=default")
 parser.add_argument("--grid-step", type=float, default=0.1)
+parser.add_argument("--clearance", type=float)
+parser.add_argument("--max-iterations", type=int, default=300000)
 parser.add_argument("--timeout", type=float, default=30)
 parser.add_argument("--output", type=Path, required=True)
 args = parser.parse_args()
@@ -25,7 +27,8 @@ for entry in args.router:
             try:
                 status = subprocess.run(["bun", str(Path(__file__).with_name("worker.ts")), name, module,
                     str(sample.resolve()), str(output), str(args.grid_step), str(args.source_router.resolve()),
-                    str(args.default_runtime.resolve())], stdout=log, stderr=log, timeout=args.timeout)
+                    str(args.default_runtime.resolve()), json.dumps({"maxIterations": args.max_iterations,
+                        **({"clearance": args.clearance} if args.clearance is not None else {})})], stdout=log, stderr=log, timeout=args.timeout)
             except subprocess.TimeoutExpired:
                 status = None
         if not output.exists():
