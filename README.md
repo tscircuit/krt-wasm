@@ -118,3 +118,7 @@ See `benchmarks/2026-12-16.md` for the comparison with the previous binary and
 the default tscircuit router. Successful routing and DRC results are reported
 separately. These results do not establish that KRT is a replacement for the
 default router.
+
+The [dataset-18 follow-up](benchmarks/dataset18-followup.md) records 9/16 clean
+passes for the tested candidate settings versus 16/16 for the default router,
+with one separate stacked PR per routing or benchmark defect.
