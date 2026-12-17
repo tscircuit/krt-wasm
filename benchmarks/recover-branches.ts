@@ -2,7 +2,7 @@ import { resolve } from "node:path"
 import type { SimpleRouteJson, SimplifiedPcbTrace } from "tscircuit"
 import { KiCadRoutingToolsAutorouter, type KiCadRoutingToolsAutorouterOptions } from "../src/index"
 import { expandObstacleConnectedToSameNetIds } from "../src/routing-input"
-import { completeCameraFanout } from "./complete-board14"
+import { completeBoard14CameraFanout } from "./complete-board14"
 import { findUnrepresentedNets } from "./find-unrepresented-nets"
 
 type Point = { x: number; y: number; layer: string; pcb_port_id?: string }
@@ -271,7 +271,7 @@ if (errors.length && errors.every(isMissingPort)) moveBlockingBranch()
 
 const beforeCamera = completeCamera ? traces : undefined
 if (completeCamera && errors.length === 0) {
-  traces = completeCameraFanout(input, traces)
+  traces = completeBoard14CameraFanout(input, traces)
   errors = evaluate(traces).errors
 }
 

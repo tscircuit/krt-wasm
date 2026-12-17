@@ -82,11 +82,13 @@ function routeLink(
   return routeConnection({ connection, options, margin }, { input, traces })
 }
 
-export function completeCameraFanout(input: SimpleRouteJson, checkpoint: Trace[]): Trace[] {
+export function completeBoard14CameraFanout(input: SimpleRouteJson, checkpoint: Trace[]): Trace[] {
   const tracesById = new Map<PcbTraceId, Trace>(checkpoint.map((trace) => [trace.pcb_trace_id, trace]))
   const groundBranch = getTrace(tracesById, "source_net_8__branch_88")
   const sensorSignal = getTrace(tracesById, "source_trace_81__branch_48")
   const net59Branch = getTrace(tracesById, "benchmark_recovery_285")
+  const southGroundAnchor = wirePoint(getTrace(tracesById, "source_net_8__branch_150"), 0)
+  const net59ViaAnchor = wirePoint(getTrace(tracesById, "benchmark_recovery_123"), 4)
   const removed = new Set([
     getTrace(tracesById, "source_net_8__branch_31"),
     getTrace(tracesById, "source_net_70__branch_9"),
@@ -120,7 +122,7 @@ export function completeCameraFanout(input: SimpleRouteJson, checkpoint: Trace[]
     name: "ground_island_south",
     net: "source_net_8",
     from: getPort(portsById, 140),
-    to: { x: -41.7, y: -5.775, layer: "top" },
+    to: southGroundAnchor,
     options: { ...islandOptions, viaCost: 12_000 },
     margin: 5.5,
   }, { input, traces }))
@@ -144,7 +146,7 @@ export function completeCameraFanout(input: SimpleRouteJson, checkpoint: Trace[]
       name: "net59_island",
       net: "source_net_59",
       from: getPort(portsById, 351),
-      to: { x: -33.9375, y: -0.075, layer: "bottom" } satisfies Point,
+      to: { x: net59ViaAnchor.x, y: net59ViaAnchor.y, layer: "bottom" } satisfies Point,
     },
   ]
   for (const link of islandLinks) {
