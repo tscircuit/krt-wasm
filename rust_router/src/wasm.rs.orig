@@ -934,6 +934,14 @@ fn build_obstacle_map(
             .iter()
             .any(|id| connection_ids.contains(id))
         {
+            // Same-net tracks may join, but independently drilled vias still
+            // need physical spacing even when their electrical net matches.
+            for &(gx, gy) in &routed_trace.via_positions {
+                reserve_via_halo(&mut obstacles, gx, gy,
+                    routed_trace.via_pad_diameter / 2.0 + current_via_pad_diameter / 2.0
+                        + options.clearance + extra_margin,
+                    options.grid_step);
+            }
             continue;
         }
 
