@@ -48,6 +48,8 @@ struct Bounds {
 #[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Obstacle {
+    #[serde(default, rename = "type")]
+    obstacle_type: Option<String>,
     center: Point2,
     width: f64,
     height: f64,
@@ -1308,13 +1310,34 @@ fn obstacle_blocks_cell(obstacle: &Obstacle, gx: i32, gy: i32, step: f64, margin
     // Rotate the grid center into the pad frame instead of treating its
     // axis-aligned bounding box as copper.
     let (x, y) = obstacle_local_position(gx as f64 * step, gy as f64 * step, obstacle);
-    x.abs() < obstacle.width / 2.0 + margin - step * 1e-9
-        && y.abs() < obstacle.height / 2.0 + margin - step * 1e-9
+    let margin = margin - step * 1e-9;
+    if matches!(obstacle.obstacle_type.as_deref(), Some("oval" | "circle")) {
+        let radius = obstacle.width.min(obstacle.height) / 2.0 + margin;
+        let (dx, dy) = if obstacle.width >= obstacle.height {
+            ((x.abs() - (obstacle.width-obstacle.height)/2.0).max(0.0), y.abs())
+        } else {
+            (x.abs(), (y.abs() - (obstacle.height-obstacle.width)/2.0).max(0.0))
+        };
+        dx * dx + dy * dy < radius * radius
+    } else {
+        x.abs() < obstacle.width / 2.0 + margin
+            && y.abs() < obstacle.height / 2.0 + margin
+    }
 }
 
 fn point_inside_obstacle(point: &RoutePoint, obstacle: &Obstacle) -> bool {
     let (x, y) = obstacle_local_position(point.x, point.y, obstacle);
-    x.abs() <= obstacle.width / 2.0 + 1e-9 && y.abs() <= obstacle.height / 2.0 + 1e-9
+    if matches!(obstacle.obstacle_type.as_deref(), Some("oval" | "circle")) {
+        let radius = obstacle.width.min(obstacle.height) / 2.0 + 1e-9;
+        let (dx, dy) = if obstacle.width >= obstacle.height {
+            ((x.abs() - (obstacle.width-obstacle.height)/2.0).max(0.0), y.abs())
+        } else {
+            (x.abs(), (y.abs() - (obstacle.height-obstacle.width)/2.0).max(0.0))
+        };
+        dx * dx + dy * dy <= radius * radius
+    } else {
+        x.abs() <= obstacle.width / 2.0 + 1e-9 && y.abs() <= obstacle.height / 2.0 + 1e-9
+    }
 }
 
 fn endpoint_positions(sources: &[(i32, i32, u8)], targets: &[(i32, i32, u8)]) -> Vec<(i32, i32)> {
