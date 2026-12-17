@@ -155,6 +155,8 @@ struct WasmRouterOptions {
     clearance: f64,
     #[serde(default = "default_max_iterations")]
     max_iterations: u32,
+    #[serde(default)]
+    max_iterations_ceiling: u32,
     #[serde(default = "default_via_cost")]
     via_cost: i32,
     #[serde(default = "default_h_weight")]
@@ -181,6 +183,7 @@ impl Default for WasmRouterOptions {
             grid_step: default_grid_step(),
             clearance: default_clearance(),
             max_iterations: default_max_iterations(),
+            max_iterations_ceiling: 0,
             via_cost: default_via_cost(),
             h_weight: default_h_weight(),
             turn_cost: default_turn_cost(),
@@ -413,7 +416,7 @@ fn route_connections_with_order(
                 }
             }
 
-            let (path, _iterations, _stats) = router.route_multi(
+            let (path, iterations, stats) = router.route_multi(
                 &obstacles,
                 sources,
                 targets,
@@ -424,7 +427,7 @@ fn route_connections_with_order(
                 None,
                 2,
                 TrackMarginArg::Scalar(0.0),
-                0,
+                options.max_iterations_ceiling,
                 2.0,
                 2.0,
                 0,
@@ -432,8 +435,13 @@ fn route_connections_with_order(
             );
 
             let path = path.ok_or_else(|| {
+                let reason = if stats.get("open_set_size").copied().unwrap_or(0.0) > 0.0 {
+                    "search limit reached; increase maxIterations or maxIterationsCeiling"
+                } else {
+                    "search exhausted without a legal path"
+                };
                 JsValue::from_str(&format!(
-                    "KRT GridRouter found no route for connection {} segment {}",
+                    "KRT GridRouter {reason} for connection {} segment {} after {iterations} iterations",
                     connection.name, segment_index
                 ))
             })?;
