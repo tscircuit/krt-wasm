@@ -1122,13 +1122,12 @@ fn add_single_layer_pad_breakout_states(
     let center_x = to_grid(obstacle.center.x, grid_step);
     let center_y = to_grid(obstacle.center.y, grid_step);
 
-    if obstacle.width >= obstacle.height {
-        push_unique_state(states, x_min, center_y, layer);
-        push_unique_state(states, x_max, center_y, layer);
-    } else {
-        push_unique_state(states, center_x, y_min, layer);
-        push_unique_state(states, center_x, y_max, layer);
-    }
+    // Congestion at the long-axis ends does not block the other pad edges.
+    // The caller filters every candidate against the foreign-copper map.
+    push_unique_state(states, x_min, center_y, layer);
+    push_unique_state(states, x_max, center_y, layer);
+    push_unique_state(states, center_x, y_min, layer);
+    push_unique_state(states, center_x, y_max, layer);
 }
 
 fn push_unique_state(states: &mut Vec<(i32, i32, u8)>, gx: i32, gy: i32, layer: u8) {
