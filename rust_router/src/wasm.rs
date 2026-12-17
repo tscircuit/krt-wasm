@@ -3,6 +3,8 @@ use crate::router::{GridRouter, TrackMarginArg};
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 
+#[cfg(feature = "benchmark-checkpoints")]
+mod branch_recovery;
 mod rip_up;
 use wasm_bindgen::prelude::*;
 
@@ -127,6 +129,7 @@ struct PreloadedTrace {
 }
 
 #[derive(Debug, Serialize)]
+#[cfg_attr(feature = "benchmark-checkpoints", derive(Clone))]
 struct SimplifiedPcbTrace {
     #[serde(rename = "type")]
     trace_type: &'static str,
@@ -290,6 +293,22 @@ struct RoutedTraceGeometry {
 
 #[wasm_bindgen(js_name = routeSimpleRouteJson)]
 pub fn route_simple_route_json(input: JsValue, options: JsValue) -> Result<JsValue, JsValue> {
+    let (input, options) = parse_router_arguments(input, options)?;
+    let traces = route_simple_route_json_inner(&input, &options)?;
+    serde_wasm_bindgen::to_value(&traces)
+        .map_err(|error| JsValue::from_str(&format!("Could not serialize routes: {error}")))
+}
+
+#[cfg(feature = "benchmark-checkpoints")]
+#[wasm_bindgen(js_name = routeBranchCheckpoint)]
+pub fn route_branch_checkpoint(input: JsValue, options: JsValue, max_attempts: usize) -> Result<JsValue, JsValue> {
+    let (input, options) = parse_router_arguments(input, options)?;
+    let checkpoint = branch_recovery::route_branch_checkpoint(&input, &options, max_attempts)?;
+    serde_wasm_bindgen::to_value(&checkpoint)
+        .map_err(|error| JsValue::from_str(&format!("Could not serialize branch checkpoint: {error}")))
+}
+
+fn parse_router_arguments(input: JsValue, options: JsValue) -> Result<(SimpleRouteJson, WasmRouterOptions), JsValue> {
     let input: SimpleRouteJson = serde_wasm_bindgen::from_value(input)
         .map_err(|error| JsValue::from_str(&format!("Invalid SimpleRouteJson: {error}")))?;
     let options: WasmRouterOptions = if options.is_undefined() || options.is_null() {
@@ -303,9 +322,7 @@ pub fn route_simple_route_json(input: JsValue, options: JsValue) -> Result<JsVal
         return Err(JsValue::from_str("gridStep must be greater than zero"));
     }
 
-    let traces = route_simple_route_json_inner(&input, &options)?;
-    serde_wasm_bindgen::to_value(&traces)
-        .map_err(|error| JsValue::from_str(&format!("Could not serialize routes: {error}")))
+    Ok((input, options))
 }
 
 fn route_simple_route_json_inner(
