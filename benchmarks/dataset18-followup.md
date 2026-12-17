@@ -1,15 +1,15 @@
 # KRT benchmark on dataset 18
 
-All 16 boards were routed from the pinned dataset-srj18 inputs at 0.1 mm clearance. The completed run used the settings below and the opt-in camera profile on sample014. Every required terminal is physically connected and the common benchmark DRC reports zero errors on all 16 boards. An independent copper audit also found zero shorts introduced by the router. Two pairs of fixed pads already overlap on sample001.
+KRT routed 15 of 16 pinned dataset-srj18 inputs with verified connectivity at 0.1 mm clearance. Sample014 remains open. The benchmark rejects an omitted net even when relaxed DRC reports zero errors. Two pairs of fixed pads already overlap on sample001.
 
 | Run | Zero benchmark DRC errors | Verified terminal connectivity |
 | --- | ---: | ---: |
 | Published KRT 0.1.10, kernel 0.24.1 | 0/16 | — |
 | Updated KRT, shared 0.05 mm grid | 9/16 | — |
-| Updated KRT, tuned per board with camera recovery | 16/16 | 16/16 |
+| Updated KRT, tuned per board | 15/16 with verified connectivity | 15/16 |
 | Capacity autorouter 0.0.1182, effort 1 | 16/16 | — |
 
-The [fixed-grid results](dataset18-results.json) record the earlier comparison and its build provenance. Board 14 uses a replay specific to its placement and netlist. The tuned result measures connectivity and benchmark DRC under these settings. [Camera replay and snapshot](dataset18-board14.md)
+The [fixed-grid results](dataset18-results.json) record the earlier comparison and its build provenance. The board 14 replay uses the same checkpoint runner as any other input. The tuned result measures connectivity and benchmark DRC under these settings. [Board 14 reproduction](dataset18-board14.md)
 
 ## Inputs and evaluator
 
@@ -29,7 +29,7 @@ The tuned run used clearance 0.1 mm, grid 0.05 mm, 2,000,000 search iterations p
 | 006 | Grid 0.075 mm |
 | 008 | Grid 0.075 mm, 1,300,000 iterations, one route attempt, 100 rip-up retries, congestion cost 7,000, via cost 18,000 |
 | 013 | Grid 0.025 mm |
-| 014 | [Camera profile](dataset18-board14.md) |
+| 014 | [Checkpoint reproduction and missing net](dataset18-board14.md) |
 | 015 | Grid 0.075 mm, 700,000 iterations, one route attempt, 80 rip-up retries |
 
 ## Reproduce the shared-grid comparison
