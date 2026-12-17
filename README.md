@@ -2,7 +2,7 @@
 
 This package is a fork of [KiCad Routing Tools](https://github.com/drandyhaas/KiCadRoutingTools) adapted to run inside tscircuit as a custom autorouter.
 
-The current routing core comes from [KiCad Routing Tools v0.24.1](https://github.com/drandyhaas/KiCadRoutingTools/releases/tag/v0.24.1). Call `getKiCadRoutingToolsVersion()` to read the upstream version from the loaded WASM binary.
+The current routing core comes from [KiCad Routing Tools v0.24.18](https://github.com/drandyhaas/KiCadRoutingTools/releases/tag/v0.24.18). Call `getKiCadRoutingToolsVersion()` to read the upstream version from the loaded WASM binary.
 
 The fork keeps the upstream Rust `GridRouter` core and exposes it through WASM for tscircuit's `autorouter={{ algorithmFn }}` API. It is not a full port of the KiCad plugin or the Python command-line tools.
 
@@ -60,7 +60,10 @@ bun run build
 - Routing bounds enforcement from `SimpleRouteJson.bounds`.
 - Trace width selection from connection width, nominal width, or input defaults.
 - Configurable grid step, clearance, max iterations, via cost, heuristic weight, turn cost, layer costs, layer direction preferences, and track margin.
-- Explicit `SimpleRouteJson.buses` routing, with physical lane ordering, center-out routing, and neighbor-path attraction.
+- Explicit `SimpleRouteJson.buses` routing, with physical lane ordering, center-out routing, and upstream lane pricing around the preceding member.
+- Existing `SimpleRouteJson.traces` are reserved during routing, including compacted tracks and vias. Root connection names allow a reroute to join its retained same-net copper.
+- Blocked terminal escape candidates cannot override foreign-copper clearance.
+- Fallback trace identifiers include the connection name so separate phases cannot replace each other.
 - Basic post-processing to compact collinear route points and collapse very short same-layer tunnels.
 
 ## What Is Not Implemented
@@ -84,3 +87,15 @@ These upstream KiCad Routing Tools features are not available through this npm/W
 Upstream KiCad Routing Tools is a KiCad-focused project with a Rust router, Python orchestration, KiCad file IO, and a KiCad plugin. This fork packages the Rust grid-router path for tscircuit so that tscircuit boards can call it directly during autorouting.
 
 For KiCad usage, plugin installation, Python CLI commands, and the complete upstream feature set, use the original repository: https://github.com/drandyhaas/KiCadRoutingTools
+
+## Upstream synchronization
+
+The WASM routing kernel is pinned to upstream v0.24.18, commit
+`e63874dfa7dd5845fb3fb1e4b51c823b40d36faf`. The Python-only board planning,
+placement and rescue orchestration is not included in this adapter.
+
+Upstream replaced path-attraction rewards with an added off-lane price. The
+existing `busAttractionRadius` option controls the price ramp distance and
+`busAttractionBonus` controls the off-lane cost. Routing geometry and performance
+can change after this update. The adapter caches cell prices without changing
+the cost calculation, and clears that cache when the lane changes.

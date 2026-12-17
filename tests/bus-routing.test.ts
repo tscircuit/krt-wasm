@@ -36,3 +36,25 @@ test("routes SRJ bus members center-out in physical order", () => {
     "D0",
   ])
 })
+
+test("routes a phase with an explicitly undefined buses field", () => {
+  const input = {
+    layerCount: 2,
+    minTraceWidth: 0.15,
+    bounds: { minX: -6, maxX: 6, minY: -4, maxY: 4 },
+    obstacles: [],
+    connections: [
+      {
+        name: "CLK",
+        pointsToConnect: [
+          { x: -2.5, y: 0, layer: "top" },
+          { x: 2.5, y: 0, layer: "top" },
+        ],
+      },
+    ],
+    buses: undefined,
+  }
+
+  const traces = new KiCadRoutingToolsAutorouter(input).solveSync()
+  expect(traces.map((trace) => trace.connection_name)).toEqual(["CLK"])
+})
