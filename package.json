@@ -21,7 +21,7 @@
     "build:ts": "tsc --project tsconfig.json",
     "build": "bun run build:wasm && bun run build:ts",
     "typecheck": "tsc --noEmit --project tsconfig.json",
-    "test": "bun test tests/bus-routing.test.ts tests/preloaded-copper.test.ts tests/routing-identifiers.test.ts tests/same-net-route-aliases.test.ts tests/visual-snapshots",
+    "test": "bun test tests/srj-identifiers.test.ts tests/join-terminal-trees.test.ts tests/bus-routing.test.ts tests/preloaded-copper.test.ts tests/routing-identifiers.test.ts tests/same-net-route-aliases.test.ts tests/pad-side-escapes.test.ts tests/search-budget.test.ts tests/obstacle-grid-rounding.test.ts tests/rotated-obstacles.test.ts tests/multipoint-traces.test.ts tests/physical-net-trees.test.ts tests/visual-snapshots",
     "test:update": "BUN_UPDATE_SNAPSHOTS=1 bun test tests/visual-snapshots",
     "prepack": "bun run build"
   },

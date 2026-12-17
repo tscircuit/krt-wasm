@@ -52,6 +52,8 @@ struct Obstacle {
     width: f64,
     height: f64,
     #[serde(default)]
+    ccw_rotation_degrees: f64,
+    #[serde(default)]
     layers: Vec<String>,
     #[serde(default)]
     layer: Option<String>,
@@ -65,7 +67,7 @@ struct SimpleRouteConnection {
     name: String,
     #[serde(default)]
     root_connection_name: Option<String>,
-    #[serde(default)]
+    #[serde(default, rename = "source_trace_id", alias = "sourceTraceId")]
     source_trace_id: Option<String>,
     points_to_connect: Vec<RoutePoint>,
     #[serde(default)]
@@ -83,7 +85,7 @@ struct RoutePoint {
     layer: Option<String>,
     #[serde(default)]
     point_id: Option<String>,
-    #[serde(default)]
+    #[serde(default, rename = "pcb_port_id", alias = "pcbPortId")]
     pcb_port_id: Option<String>,
 }
 
@@ -126,6 +128,8 @@ struct SimplifiedPcbTrace {
     trace_type: &'static str,
     pcb_trace_id: String,
     connection_name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    source_trace_id: Option<String>,
     route: Vec<RouteSegment>,
 }
 
@@ -155,6 +159,8 @@ struct WasmRouterOptions {
     clearance: f64,
     #[serde(default = "default_max_iterations")]
     max_iterations: u32,
+    #[serde(default)]
+    max_iterations_ceiling: u32,
     #[serde(default = "default_via_cost")]
     via_cost: i32,
     #[serde(default = "default_h_weight")]
@@ -181,6 +187,7 @@ impl Default for WasmRouterOptions {
             grid_step: default_grid_step(),
             clearance: default_clearance(),
             max_iterations: default_max_iterations(),
+            max_iterations_ceiling: 0,
             via_cost: default_via_cost(),
             h_weight: default_h_weight(),
             turn_cost: default_turn_cost(),
@@ -262,6 +269,7 @@ struct RoutedTraceGeometry {
     trace_width: f64,
     via_pad_diameter: f64,
     connection_ids: Vec<String>,
+    anchor: Option<String>,
 }
 
 #[wasm_bindgen(js_name = routeSimpleRouteJson)]
@@ -337,6 +345,7 @@ fn route_connections_with_order(
     let layer_names = get_layer_names(layer_count);
     let mut routed_trace_geometry = preloaded_trace_geometry(input, options, layer_count)?;
     let mut routed_paths: HashMap<String, Vec<(i32, i32, u8)>> = HashMap::new();
+    let mut physical_components: HashMap<String, String> = HashMap::new();
     let mut traces = Vec::new();
     let route_plan = build_route_plan(input, strategy)?;
     let via_pad_diameter = get_via_pad_diameter(input);
@@ -358,8 +367,15 @@ fn route_connections_with_order(
         };
 
         for segment_index in 0..(route_points.len() - 1) {
-            let start = route_points[segment_index];
+            let start = route_points[0];
             let end = route_points[segment_index + 1];
+            let start_key = terminal_key(start);
+            let end_key = terminal_key(end);
+            let start_root = physical_root(&physical_components, &start_key);
+            let end_root = physical_root(&physical_components, &end_key);
+            if start_root == end_root {
+                continue;
+            }
             let mut obstacles = build_obstacle_map(
                 input,
                 options,
@@ -370,8 +386,20 @@ fn route_connections_with_order(
                 via_pad_diameter,
             );
 
-            let mut sources = point_states(input, start, layer_count, &layer_names, options.grid_step);
-            let mut targets = point_states(input, end, layer_count, &layer_names, options.grid_step);
+            let mut sources = connected_terminal_states(&routed_trace_geometry, &physical_components, &start_root);
+            let mut targets = if connection.source_trace_id.is_none() {
+                connected_terminal_states(&routed_trace_geometry, &physical_components, &end_root)
+            } else {
+                Vec::new()
+            };
+            let joins_existing_copper = !sources.is_empty();
+            let joins_existing_target = !targets.is_empty();
+            if !joins_existing_copper {
+                sources = point_states(input, start, layer_count, &layer_names, options.grid_step);
+            }
+            if !joins_existing_target {
+                targets = point_states(input, end, layer_count, &layer_names, options.grid_step);
+            }
             // A terminal escape cannot override another net's copper clearance.
             // The input pad's own net is already excluded from the obstacle map.
             sources.retain(|&(x, y, layer)| !obstacles.is_blocked(x, y, layer as usize));
@@ -413,7 +441,7 @@ fn route_connections_with_order(
                 }
             }
 
-            let (path, _iterations, _stats) = router.route_multi(
+            let (path, iterations, stats) = router.route_multi(
                 &obstacles,
                 sources,
                 targets,
@@ -424,7 +452,7 @@ fn route_connections_with_order(
                 None,
                 2,
                 TrackMarginArg::Scalar(0.0),
-                0,
+                options.max_iterations_ceiling,
                 2.0,
                 2.0,
                 0,
@@ -432,44 +460,98 @@ fn route_connections_with_order(
             );
 
             let path = path.ok_or_else(|| {
+                let reason = if stats.get("open_set_size").copied().unwrap_or(0.0) > 0.0 {
+                    "search limit reached; increase maxIterations or maxIterationsCeiling"
+                } else {
+                    "search exhausted without a legal path"
+                };
                 JsValue::from_str(&format!(
-                    "KRT GridRouter found no route for connection {} segment {}",
+                    "KRT GridRouter {reason} for connection {} segment {} after {iterations} iterations",
                     connection.name, segment_index
                 ))
             })?;
-            let path = attach_endpoint_cells(path, start, end, options.grid_step);
-
-            if segment_index == 0 {
-                full_path.extend(path);
-            } else {
-                full_path.extend(path.into_iter().skip(1));
+            let path = attach_endpoint_cells(
+                path,
+                (!joins_existing_copper).then_some(start),
+                (!joins_existing_target).then_some(end),
+                options.grid_step,
+            );
+            if path.len() < 2 {
+                physical_components.insert(end_root, start_root);
+                continue;
             }
-        }
+            physical_components.insert(end_root, start_root);
 
-        routed_trace_geometry.push(RoutedTraceGeometry {
-            via_positions: get_path_via_positions(&full_path),
-            cells: full_path.clone(),
-            trace_width: width,
-            via_pad_diameter,
-            connection_ids,
-        });
-        routed_paths.insert(connection.name.clone(), full_path.clone());
-        if route_plan_item.reverse_direction {
-            full_path.reverse();
-        }
 
-        traces.push(SimplifiedPcbTrace {
-            trace_type: "pcb_trace",
-            pcb_trace_id: connection
-                .source_trace_id
-                .clone()
-                .unwrap_or_else(|| format!("kicad_rust_wasm_trace_{}", connection.name)),
-            connection_name: connection.name.clone(),
-            route: grid_path_to_route(&full_path, options.grid_step, width, &layer_names),
-        });
+            routed_trace_geometry.push(RoutedTraceGeometry {
+                via_positions: get_path_via_positions(&path),
+                cells: path.clone(),
+                trace_width: width,
+                via_pad_diameter,
+                connection_ids: connection_ids.clone(),
+                anchor: Some(start_key),
+            });
+            if segment_index == 0 {
+                full_path.extend(path.iter().copied());
+            } else {
+                full_path.extend(path.iter().copied().skip(1));
+            }
+            let mut output_path = path;
+            if route_plan_item.reverse_direction {
+                output_path.reverse();
+            }
+            let base_id = format!("kicad_rust_wasm_trace_{}", connection.name);
+            let pcb_trace_id = if route_points.len() > 2 {
+                format!("{base_id}_segment_{segment_index}")
+            } else {
+                base_id
+            };
+            // A PCB trace describes one continuous terminal-to-terminal branch.
+            // Keep intermediate terminals as actual trace endpoints so consumers
+            // can recover the connection graph without treating a net as a wire.
+            traces.push(SimplifiedPcbTrace {
+                trace_type: "pcb_trace",
+                pcb_trace_id,
+                connection_name: connection.name.clone(),
+                source_trace_id: connection.source_trace_id.clone(),
+                route: grid_path_to_route(&output_path, options.grid_step, width, &layer_names),
+            });
+        }
+        routed_paths.insert(connection.name.clone(), full_path);
+
     }
 
     Ok(traces)
+}
+
+fn connected_terminal_states(
+    geometry: &[RoutedTraceGeometry],
+    components: &HashMap<String, String>,
+    root: &str,
+) -> Vec<(i32, i32, u8)> {
+    let mut terminals = Vec::new();
+    for trace in geometry {
+        if trace.anchor.as_ref().is_some_and(|anchor| physical_root(components, anchor) == root) {
+            terminals.extend(trace.cells.first().copied());
+            terminals.extend(trace.cells.last().copied());
+        }
+    }
+    terminals.sort_unstable();
+    terminals.dedup();
+    terminals
+}
+
+fn terminal_key(point: &RoutePoint) -> String {
+    point.point_id.clone().or_else(|| point.pcb_port_id.clone()).unwrap_or_else(||
+        format!("{}:{}:{}", point.x, point.y, point.layer.as_deref().unwrap_or("all")))
+}
+
+fn physical_root(components: &HashMap<String, String>, key: &str) -> String {
+    let mut root = key;
+    while let Some(parent) = components.get(root) {
+        root = parent;
+    }
+    root.to_owned()
 }
 
 fn build_route_plan(
@@ -776,7 +858,7 @@ fn preloaded_trace_geometry(
         cells.dedup();
         let connection_ids = trace.connection_name.iter().chain(trace.source_trace_id.iter()).cloned().collect();
         geometry.push(RoutedTraceGeometry { cells, via_positions, trace_width: width,
-            via_pad_diameter: trace.via_diameter.unwrap_or_else(|| get_via_pad_diameter(input)), connection_ids });
+            via_pad_diameter: trace.via_diameter.unwrap_or_else(|| get_via_pad_diameter(input)), connection_ids, anchor: None });
     }
     Ok(geometry)
 }
@@ -823,7 +905,9 @@ fn build_obstacle_map(
         for layer in obstacle_layers(obstacle, layer_count) {
             for gx in obs_min_gx..=obs_max_gx {
                 for gy in obs_min_gy..=obs_max_gy {
-                    obstacles.add_blocked_cell(gx, gy, layer);
+                    if obstacle_blocks_cell(obstacle, gx, gy, options.grid_step, obstacle_to_wire_margin) {
+                        obstacles.add_blocked_cell(gx, gy, layer);
+                    }
                 }
             }
         }
@@ -839,7 +923,9 @@ fn build_obstacle_map(
         );
         for gx in via_min_gx..=via_max_gx {
             for gy in via_min_gy..=via_max_gy {
-                obstacles.add_blocked_via(gx, gy);
+                if obstacle_blocks_cell(obstacle, gx, gy, options.grid_step, obstacle_to_via_margin) {
+                    obstacles.add_blocked_via(gx, gy);
+                }
             }
         }
     }
@@ -979,8 +1065,9 @@ fn obstacle_grid_bounds(
     min_gy: i32,
     max_gy: i32,
 ) -> (i32, i32, i32, i32) {
-    let half_width = obstacle.width / 2.0 + margin;
-    let half_height = obstacle.height / 2.0 + margin;
+    let (sin, cos) = obstacle.ccw_rotation_degrees.to_radians().sin_cos();
+    let half_width = (obstacle.width / 2.0 + margin) * cos.abs() + (obstacle.height / 2.0 + margin) * sin.abs();
+    let half_height = (obstacle.width / 2.0 + margin) * sin.abs() + (obstacle.height / 2.0 + margin) * cos.abs();
     let obs_min_gx = to_grid_floor(obstacle.center.x - half_width, grid_step).max(min_gx);
     let obs_max_gx = to_grid_ceil(obstacle.center.x + half_width, grid_step).min(max_gx);
     let obs_min_gy = to_grid_floor(obstacle.center.y - half_height, grid_step).max(min_gy);
@@ -1103,31 +1190,17 @@ fn add_single_layer_pad_breakout_states(
     layer: u8,
     grid_step: f64,
 ) {
-    let x_min = to_grid(
-        obstacle.center.x - obstacle.width / 2.0 - grid_step,
-        grid_step,
-    );
-    let x_max = to_grid(
-        obstacle.center.x + obstacle.width / 2.0 + grid_step,
-        grid_step,
-    );
-    let y_min = to_grid(
-        obstacle.center.y - obstacle.height / 2.0 - grid_step,
-        grid_step,
-    );
-    let y_max = to_grid(
-        obstacle.center.y + obstacle.height / 2.0 + grid_step,
-        grid_step,
-    );
-    let center_x = to_grid(obstacle.center.x, grid_step);
-    let center_y = to_grid(obstacle.center.y, grid_step);
-
-    if obstacle.width >= obstacle.height {
-        push_unique_state(states, x_min, center_y, layer);
-        push_unique_state(states, x_max, center_y, layer);
-    } else {
-        push_unique_state(states, center_x, y_min, layer);
-        push_unique_state(states, center_x, y_max, layer);
+    let (sin, cos) = obstacle.ccw_rotation_degrees.to_radians().sin_cos();
+    for (x, y) in [
+        (-obstacle.width / 2.0 - grid_step, 0.0),
+        (obstacle.width / 2.0 + grid_step, 0.0),
+        (0.0, -obstacle.height / 2.0 - grid_step),
+        (0.0, obstacle.height / 2.0 + grid_step),
+    ] {
+        push_unique_state(states,
+            to_grid(obstacle.center.x + x * cos - y * sin, grid_step),
+            to_grid(obstacle.center.y + x * sin + y * cos, grid_step),
+            layer);
     }
 }
 
@@ -1140,11 +1213,11 @@ fn push_unique_state(states: &mut Vec<(i32, i32, u8)>, gx: i32, gy: i32, layer: 
 
 fn attach_endpoint_cells(
     mut path: Vec<(i32, i32, u8)>,
-    start: &RoutePoint,
-    end: &RoutePoint,
+    start: Option<&RoutePoint>,
+    end: Option<&RoutePoint>,
     grid_step: f64,
 ) -> Vec<(i32, i32, u8)> {
-    if let Some(&(first_x, first_y, first_layer)) = path.first() {
+    if let (Some(start), Some(&(first_x, first_y, first_layer))) = (start, path.first()) {
         let start_cell = (
             to_grid(start.x, grid_step),
             to_grid(start.y, grid_step),
@@ -1155,7 +1228,7 @@ fn attach_endpoint_cells(
         }
     }
 
-    if let Some(&(last_x, last_y, last_layer)) = path.last() {
+    if let (Some(end), Some(&(last_x, last_y, last_layer))) = (end, path.last()) {
         let end_cell = (
             to_grid(end.x, grid_step),
             to_grid(end.y, grid_step),
@@ -1180,13 +1253,24 @@ fn point_ids(point: &RoutePoint) -> Vec<&String> {
     ids
 }
 
+fn obstacle_local_position(x: f64, y: f64, obstacle: &Obstacle) -> (f64, f64) {
+    let (sin, cos) = obstacle.ccw_rotation_degrees.to_radians().sin_cos();
+    let dx = x - obstacle.center.x;
+    let dy = y - obstacle.center.y;
+    (dx * cos + dy * sin, -dx * sin + dy * cos)
+}
+
+fn obstacle_blocks_cell(obstacle: &Obstacle, gx: i32, gy: i32, step: f64, margin: f64) -> bool {
+    // Rotate the grid center into the pad frame instead of treating its
+    // axis-aligned bounding box as copper.
+    let (x, y) = obstacle_local_position(gx as f64 * step, gy as f64 * step, obstacle);
+    x.abs() < obstacle.width / 2.0 + margin - step * 1e-9
+        && y.abs() < obstacle.height / 2.0 + margin - step * 1e-9
+}
+
 fn point_inside_obstacle(point: &RoutePoint, obstacle: &Obstacle) -> bool {
-    let half_width = obstacle.width / 2.0;
-    let half_height = obstacle.height / 2.0;
-    point.x >= obstacle.center.x - half_width
-        && point.x <= obstacle.center.x + half_width
-        && point.y >= obstacle.center.y - half_height
-        && point.y <= obstacle.center.y + half_height
+    let (x, y) = obstacle_local_position(point.x, point.y, obstacle);
+    x.abs() <= obstacle.width / 2.0 + 1e-9 && y.abs() <= obstacle.height / 2.0 + 1e-9
 }
 
 fn endpoint_positions(sources: &[(i32, i32, u8)], targets: &[(i32, i32, u8)]) -> Vec<(i32, i32)> {

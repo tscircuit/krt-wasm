@@ -37,6 +37,13 @@ export default () => (
 )
 ```
 
+`maxIterations` is the initial per-segment search budget. Set
+`maxIterationsCeiling` above it to enable upstream adaptive budget extensions
+while the search makes progress toward its target. The default ceiling is zero
+(disabled), preserving the existing fixed limit. A search-limit error reports
+the connection, segment, and iteration count; it does not prove the route is
+impossible. An exhausted search is reported separately.
+
 ## Build
 
 ```bash
@@ -54,7 +61,7 @@ bun run build
 - Multi-layer routing with via insertion.
 - Layer names for `top`, `bottom`, and generated `innerN` layers.
 - KiCad-style layer aliases for `F.Cu` and `B.Cu` in input layer fields.
-- Rectangular obstacle avoidance from `SimpleRouteJson.obstacles`.
+- Rectangular obstacle avoidance from `SimpleRouteJson.obstacles`, including `ccwRotationDegrees` for obstacle occupancy and pad escapes.
 - Obstacle layer filtering through `layer` or `layers`.
 - Connected-obstacle exemptions for the net currently being routed.
 - Routing bounds enforcement from `SimpleRouteJson.bounds`.
@@ -79,7 +86,7 @@ These upstream KiCad Routing Tools features are not available through this npm/W
 - Power/ground plane generation, plane via stitching, plane region repair, or return-via placement.
 - Rip-up and reroute orchestration across failed nets.
 - MPS net ordering, target swap optimization, polarity swapping, or schematic synchronization.
-- Curved, polygonal, circular, or rotated obstacle geometry beyond the rectangular obstacle approximation consumed from `SimpleRouteJson`.
+- Curved, polygonal, or circular obstacle geometry beyond the rectangular obstacle approximation consumed from `SimpleRouteJson`.
 - KiCad net classes, design-rule extraction, DRC reporting, or KiCad board-edge geometry parsing.
 
 ## Relationship To Upstream
