@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="378" viewBox="0 0 1080 378" role="img" aria-labelledby="title description">
+<title id="title">Layer at the source pad</title>
+<desc id="description">Before: Bottom copper starts at the top pad. After: Top copper leaves the pad and changes layer. Both panels use the same scale and viewport.</desc>
+<rect width="1080" height="378" fill="#fff"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="24" y="39" font-weight="700" font-size="29" fill="#0f172a">Layer at the source pad</text>
+<text x="24" y="79" font-size="22" font-weight="700" fill="#0f172a">Before</text>
+<rect x="24" y="97" width="508" height="182" rx="6" fill="#fff" stroke="#bdc8d4" stroke-width="1.5"/>
+<svg x="25" y="98" width="506" height="180" viewBox="69 87 445 159" overflow="hidden">
+<g><polyline data-points="0,0 3,0" data-type="line" data-label="" points="148,165 472,165" fill="none" stroke="#1d4ed8" stroke-width="10.8" stroke-dasharray="6 3" /></g><g><rect data-type="rect" data-label="" data-x="1.5" data-y="0" x="40" y="57" width="540" height="216" fill="none" stroke="#94a3b8" stroke-width="0.65" vector-effect="non-scaling-stroke" stroke-dasharray="4 4" /></g><g><polygon data-type="polygon" data-label="" data-points="-0.5,-0.5 -0.5,0.5 0.5,0.5 0.5,-0.5" points="94,219 94,111 202,111 202,219" fill="#cbd5e1" stroke="#475569" stroke-width="0.009259259259259259" fill-opacity="0.58" /></g><circle data-type="circle" data-label="" data-x="0" data-y="0" cx="148" cy="165" r="4.644" fill="#0f172a" stroke="black" stroke-width="0.009259259259259259" /><circle data-type="circle" data-label="" data-x="3" data-y="0" cx="472" cy="165" r="4.644" fill="#0f172a" stroke="black" stroke-width="0.009259259259259259" />
+</svg>
+<text x="24" y="313" font-size="19" font-weight="600" fill="#0f172a">Bottom copper starts at the top pad</text>
+<text x="548" y="79" font-size="22" font-weight="700" fill="#0f172a">After</text>
+<rect x="548" y="97" width="508" height="182" rx="6" fill="#fff" stroke="#bdc8d4" stroke-width="1.5"/>
+<svg x="549" y="98" width="506" height="180" viewBox="69 87 445 159" overflow="hidden">
+<g><polyline data-points="0,0 0.6,0" data-type="line" data-label="" points="148,165 212.8,165" fill="none" stroke="#b91c1c" stroke-width="10.8" /></g><g><polyline data-points="0.6,0 3,0" data-type="line" data-label="" points="212.8,165 472,165" fill="none" stroke="#1d4ed8" stroke-width="10.8" stroke-dasharray="6 3" /></g><g><rect data-type="rect" data-label="" data-x="1.5" data-y="0" x="40" y="57" width="540" height="216" fill="none" stroke="#94a3b8" stroke-width="0.65" vector-effect="non-scaling-stroke" stroke-dasharray="4 4" /></g><g><polygon data-type="polygon" data-label="" data-points="-0.5,-0.5 -0.5,0.5 0.5,0.5 0.5,-0.5" points="94,219 94,111 202,111 202,219" fill="#cbd5e1" stroke="#475569" stroke-width="0.009259259259259259" fill-opacity="0.58" /></g><circle data-type="circle" data-label="" data-x="0" data-y="0" cx="148" cy="165" r="4.644" fill="#0f172a" stroke="black" stroke-width="0.009259259259259259" /><circle data-type="circle" data-label="" data-x="3" data-y="0" cx="472" cy="165" r="4.644" fill="#0f172a" stroke="black" stroke-width="0.009259259259259259" /><circle data-type="circle" data-label="" data-x="0.6" data-y="0" cx="212.8" cy="165" r="16.2" fill="#0e7490" stroke="#0f172a" stroke-width="0.009259259259259259" />
+</svg>
+<text x="548" y="313" font-size="19" font-weight="600" fill="#0f172a">Top copper leaves the pad and changes layer</text>
+<path d="M 24 331 H 1056" stroke="#d7dfe8"/>
+<text x="24" y="357" font-size="18" fill="#334155">Red: top copper    ·    Dashed blue: bottom copper    ·    Teal: via</text>
+</g></svg>

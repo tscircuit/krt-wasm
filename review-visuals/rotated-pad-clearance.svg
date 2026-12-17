@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="551" viewBox="0 0 1080 551" role="img" aria-labelledby="title description">
+<title id="title">Rotated pad clearance</title>
+<desc id="description">Before: Route blocked beside rotated pad. After: Trace clears the rotated pad. Both panels use the same scale and viewport.</desc>
+<rect width="1080" height="551" fill="#fff"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="24" y="39" font-weight="700" font-size="29" fill="#0f172a">Rotated pad clearance</text>
+<text x="24" y="79" font-size="22" font-weight="700" fill="#0f172a">Before</text>
+<rect x="24" y="97" width="508" height="355" rx="6" fill="#fff" stroke="#bdc8d4" stroke-width="1.5"/>
+<svg x="25" y="98" width="506" height="353" viewBox="197 64 225 202" overflow="hidden">
+<g><rect data-type="rect" data-label="" data-x="0" data-y="0" x="205.83333333333334" y="81.66666666666667" width="208.3333333333333" height="166.66666666666663" fill="none" stroke="#94a3b8" stroke-width="0.65" vector-effect="non-scaling-stroke" stroke-dasharray="4 4" /></g><g><polygon data-type="polygon" data-label="" data-points="0.19999999999999982,-3 -0.2000000000000002,-3 -0.19999999999999982,3 0.2000000000000002,3" points="318.3333333333333,290 301.6666666666667,290 301.6666666666667,40 318.3333333333333,40" fill="#cbd5e1" stroke="#475569" stroke-width="0.024" /></g><circle data-type="circle" data-label="" data-x="-2" data-y="-1" cx="226.66666666666669" cy="206.66666666666666" r="1.7916666666666667" fill="#0f172a" stroke="black" stroke-width="0.024" /><circle data-type="circle" data-label="" data-x="-2" data-y="1" cx="226.66666666666669" cy="123.33333333333334" r="1.7916666666666667" fill="#0f172a" stroke="black" stroke-width="0.024" />
+</svg>
+<text x="24" y="486" font-size="19" font-weight="600" fill="#0f172a">Route blocked beside rotated pad</text>
+<text x="548" y="79" font-size="22" font-weight="700" fill="#0f172a">After</text>
+<rect x="548" y="97" width="508" height="355" rx="6" fill="#fff" stroke="#bdc8d4" stroke-width="1.5"/>
+<svg x="549" y="98" width="506" height="353" viewBox="197 64 225 202" overflow="hidden">
+<g><polyline data-points="-2,-1 -2,1" data-type="line" data-label="" points="226.66666666666669,206.66666666666666 226.66666666666669,123.33333333333334" fill="none" stroke="#b91c1c" stroke-width="4.166666666666667" /></g><g><rect data-type="rect" data-label="" data-x="0" data-y="0" x="205.83333333333334" y="81.66666666666667" width="208.3333333333333" height="166.66666666666663" fill="none" stroke="#94a3b8" stroke-width="0.65" vector-effect="non-scaling-stroke" stroke-dasharray="4 4" /></g><g><polygon data-type="polygon" data-label="" data-points="0.19999999999999982,-3 -0.2000000000000002,-3 -0.19999999999999982,3 0.2000000000000002,3" points="318.3333333333333,290 301.6666666666667,290 301.6666666666667,40 318.3333333333333,40" fill="#cbd5e1" stroke="#475569" stroke-width="0.024" /></g><circle data-type="circle" data-label="" data-x="-2" data-y="-1" cx="226.66666666666669" cy="206.66666666666666" r="1.7916666666666667" fill="#0f172a" stroke="black" stroke-width="0.024" /><circle data-type="circle" data-label="" data-x="-2" data-y="1" cx="226.66666666666669" cy="123.33333333333334" r="1.7916666666666667" fill="#0f172a" stroke="black" stroke-width="0.024" />
+</svg>
+<text x="548" y="486" font-size="19" font-weight="600" fill="#0f172a">Trace clears the rotated pad</text>
+<path d="M 24 504 H 1056" stroke="#d7dfe8"/>
+<text x="24" y="530" font-size="18" fill="#334155">Red: top copper    ·    Gray: rotated pad</text>
+</g></svg>

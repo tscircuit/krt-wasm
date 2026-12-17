@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="551" viewBox="0 0 1080 551" role="img" aria-labelledby="title description">
+<title id="title">Retained copper</title>
+<desc id="description">Before: New trace crosses retained copper. After: New trace clears retained copper. Both panels use the same scale and viewport.</desc>
+<rect width="1080" height="551" fill="#fff"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="24" y="39" font-weight="700" font-size="29" fill="#0f172a">Retained copper</text>
+<text x="24" y="79" font-size="22" font-weight="700" fill="#0f172a">Before</text>
+<rect x="24" y="97" width="508" height="355" rx="6" fill="#fff" stroke="#bdc8d4" stroke-width="1.5"/>
+<svg x="25" y="98" width="506" height="353" viewBox="161 35 298 265" overflow="hidden">
+<g><polyline data-points="0,-4 0,4" data-type="line" data-label="" points="310,265 310,65" fill="none" stroke="#475569" stroke-width="5" /></g><g><polyline data-points="-4,0 4,0" data-type="line" data-label="" points="210,165 410,165" fill="none" stroke="#b91c1c" stroke-width="3.75" /></g><g><rect data-type="rect" data-label="" data-x="0" data-y="0" x="185" y="40" width="250" height="250" fill="none" stroke="#94a3b8" stroke-width="0.65" vector-effect="non-scaling-stroke" stroke-dasharray="4 4" /></g><circle data-type="circle" data-label="" data-x="-4" data-y="0" cx="210" cy="165" r="1.6125" fill="#0f172a" stroke="black" stroke-width="0.04" /><circle data-type="circle" data-label="" data-x="4" data-y="0" cx="410" cy="165" r="1.6125" fill="#0f172a" stroke="black" stroke-width="0.04" /><circle cx="310" cy="165" r="12" fill="none" stroke="white" stroke-width="4" vector-effect="non-scaling-stroke"/><circle cx="310" cy="165" r="12" fill="none" stroke="#875600" stroke-width="2" vector-effect="non-scaling-stroke"/>
+</svg>
+<text x="24" y="486" font-size="19" font-weight="600" fill="#0f172a">New trace crosses retained copper</text>
+<text x="548" y="79" font-size="22" font-weight="700" fill="#0f172a">After</text>
+<rect x="548" y="97" width="508" height="355" rx="6" fill="#fff" stroke="#bdc8d4" stroke-width="1.5"/>
+<svg x="549" y="98" width="506" height="353" viewBox="161 35 298 265" overflow="hidden">
+<g><polyline data-points="0,-4 0,4" data-type="line" data-label="" points="310,265 310,65" fill="none" stroke="#475569" stroke-width="5" /></g><g><polyline data-points="-4,0 -0.4,-3.6" data-type="line" data-label="" points="210,165 300,255" fill="none" stroke="#b91c1c" stroke-width="3.75" /></g><g><polyline data-points="-0.4,-3.6 -0.4,-4.2" data-type="line" data-label="" points="300,255 300,270" fill="none" stroke="#b91c1c" stroke-width="3.75" /></g><g><polyline data-points="-0.4,-4.2 -0.2,-4.4" data-type="line" data-label="" points="300,270 305,275" fill="none" stroke="#b91c1c" stroke-width="3.75" /></g><g><polyline data-points="-0.2,-4.4 0.2,-4.4" data-type="line" data-label="" points="305,275 315,275" fill="none" stroke="#b91c1c" stroke-width="3.75" /></g><g><polyline data-points="0.2,-4.4 4,-0.6" data-type="line" data-label="" points="315,275 410,180" fill="none" stroke="#b91c1c" stroke-width="3.75" /></g><g><polyline data-points="4,-0.6 4,0" data-type="line" data-label="" points="410,180 410,165" fill="none" stroke="#b91c1c" stroke-width="3.75" /></g><g><rect data-type="rect" data-label="" data-x="0" data-y="0" x="185" y="40" width="250" height="250" fill="none" stroke="#94a3b8" stroke-width="0.65" vector-effect="non-scaling-stroke" stroke-dasharray="4 4" /></g><circle data-type="circle" data-label="" data-x="-4" data-y="0" cx="210" cy="165" r="1.6125" fill="#0f172a" stroke="black" stroke-width="0.04" /><circle data-type="circle" data-label="" data-x="4" data-y="0" cx="410" cy="165" r="1.6125" fill="#0f172a" stroke="black" stroke-width="0.04" />
+</svg>
+<text x="548" y="486" font-size="19" font-weight="600" fill="#0f172a">New trace clears retained copper</text>
+<path d="M 24 504 H 1056" stroke="#d7dfe8"/>
+<text x="24" y="530" font-size="18" fill="#334155">Red: new top copper    ·    Slate: retained copper</text>
+</g></svg>
