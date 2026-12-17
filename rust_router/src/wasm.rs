@@ -161,6 +161,8 @@ struct WasmRouterOptions {
     max_iterations: u32,
     #[serde(default)]
     max_iterations_ceiling: u32,
+    #[serde(default = "default_max_route_attempts")]
+    max_route_attempts: usize,
     #[serde(default = "default_via_cost")]
     via_cost: i32,
     #[serde(default = "default_h_weight")]
@@ -188,6 +190,7 @@ impl Default for WasmRouterOptions {
             clearance: default_clearance(),
             max_iterations: default_max_iterations(),
             max_iterations_ceiling: 0,
+            max_route_attempts: default_max_route_attempts(),
             via_cost: default_via_cost(),
             h_weight: default_h_weight(),
             turn_cost: default_turn_cost(),
@@ -212,6 +215,8 @@ fn default_clearance() -> f64 {
 fn default_max_iterations() -> u32 {
     300_000
 }
+
+fn default_max_route_attempts() -> usize { 12 }
 
 fn default_via_cost() -> i32 {
     50_000
@@ -297,7 +302,7 @@ fn route_simple_route_json_inner(
     options: &WasmRouterOptions,
 ) -> Result<Vec<SimplifiedPcbTrace>, JsValue> {
     let mut attempt_errors = Vec::new();
-    for strategy in [
+    let strategies = [
         RoutePlanStrategy {
             bus_order: BusRouteOrder::CenterOut,
             ungrouped_order: UngroupedRouteOrder::Original,
@@ -314,15 +319,27 @@ fn route_simple_route_json_inner(
             bus_order: BusRouteOrder::ReversePhysical,
             ungrouped_order: UngroupedRouteOrder::LongestFirst,
         },
-    ] {
-        match route_connections_with_order(input, options, strategy) {
+    ];
+    let mut priorities = Vec::new();
+    for attempt in 0..options.max_route_attempts.max(1) {
+        let strategy = strategies[attempt % strategies.len()];
+        let mut failed_connection = None;
+        let attempt_priorities = if attempt < strategies.len() { &[][..] } else { &priorities[..] };
+        match route_connections_with_order(input, options, strategy, attempt_priorities, &mut failed_connection) {
             Ok(traces) => return Ok(traces),
-            Err(error) => attempt_errors.push(format!(
-                "{strategy:?}: {}",
-                error
-                    .as_string()
-                    .unwrap_or_else(|| "unknown routing error".to_string())
-            )),
+            Err(error) => {
+                attempt_errors.push(format!("attempt {} {strategy:?}: {}", attempt+1,
+                    error.as_string().unwrap_or_else(|| "unknown routing error".to_string())));
+                let Some(index) = failed_connection else { break; };
+                let connection = &input.connections[index];
+                let root = connection.root_connection_name.as_ref().unwrap_or(&connection.name).clone();
+                if attempt < strategies.len() {
+                    if !priorities.contains(&root) { priorities.push(root); }
+                } else {
+                    priorities.retain(|candidate| candidate != &root);
+                    priorities.insert(0, root);
+                }
+            },
         }
     }
 
@@ -336,6 +353,8 @@ fn route_connections_with_order(
     input: &SimpleRouteJson,
     options: &WasmRouterOptions,
     strategy: RoutePlanStrategy,
+    priorities: &[String],
+    failed_connection: &mut Option<usize>,
 ) -> Result<Vec<SimplifiedPcbTrace>, JsValue> {
     let layer_count = input.layer_count.unwrap_or(2).max(1);
     if layer_count > u8::MAX as usize {
@@ -347,11 +366,23 @@ fn route_connections_with_order(
     let mut routed_paths: HashMap<String, Vec<(i32, i32, u8)>> = HashMap::new();
     let mut physical_components: HashMap<String, String> = HashMap::new();
     let mut traces = Vec::new();
-    let route_plan = build_route_plan(input, strategy)?;
+    let mut route_plan = build_route_plan(input, strategy)?;
+    if !priorities.is_empty() {
+        route_plan.sort_by_key(|item| {
+            let connection = &input.connections[item.connection_index];
+            if input.buses.iter().any(|bus| bus.connection_names.contains(&connection.name)) {
+                return (priorities.len()+1, std::cmp::Reverse(0));
+            }
+            let root = connection.root_connection_name.as_ref().unwrap_or(&connection.name);
+            let priority = priorities.iter().position(|candidate| candidate == root).unwrap_or(priorities.len());
+            (priority, std::cmp::Reverse(if priority < priorities.len() {connection.points_to_connect.len()} else {0}))
+        });
+    }
     let via_pad_diameter = get_via_pad_diameter(input);
 
     for route_plan_item in route_plan {
         let connection_index = route_plan_item.connection_index;
+        *failed_connection = Some(connection_index);
         let connection = &input.connections[connection_index];
         if connection.points_to_connect.len() < 2 {
             continue;
