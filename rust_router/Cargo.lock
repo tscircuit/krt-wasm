@@ -73,7 +73,7 @@ dependencies = [
 
 [[package]]
 name = "grid_router"
-version = "0.24.1"
+version = "0.24.18"
 dependencies = [
  "cfg_eval",
  "mimalloc",

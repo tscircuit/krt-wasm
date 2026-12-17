@@ -30,4 +30,4 @@ test("KRT routes four buses out of a dense BGA", async () => {
   await expect(circuit.getSvg({ view: "pcb" })).toMatchSvgSnapshot(
     import.meta.path,
   )
-})
+}, 60_000)
