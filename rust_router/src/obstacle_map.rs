@@ -304,6 +304,7 @@ pub struct GridObstacleMap {
     /// These override regular blocking but NOT BGA zone blocking
     /// Stored per-layer: layer -> set of (gx, gy) packed as u64
     pub source_target_cells: Vec<FxHashSet<u64>>,
+    blocked_edges: FxHashSet<(i32, i32, i32, i32, usize)>,
     /// Cross-layer track positions for vertical alignment attraction
     /// Key: packed (gx, gy), Value: bitmask of layers that have tracks here
     /// (B3, issue #386: u32 -- the old u8 wrapped/panicked on layers >= 8)
@@ -341,6 +342,7 @@ impl GridObstacleMap {
             bga_proximity_radius: 0,
             allowed_cells: FxHashSet::default(),
             source_target_cells: (0..num_layers).map(|_| FxHashSet::default()).collect(),
+            blocked_edges: FxHashSet::default(),
             cross_layer_tracks: FxHashMap::default(),
             attraction_field: Vec::new(),
             endpoint_exempt_positions: Vec::new(),
@@ -398,6 +400,7 @@ impl GridObstacleMap {
             bga_proximity_radius: self.bga_proximity_radius,
             allowed_cells: self.allowed_cells.clone(),
             source_target_cells: self.source_target_cells.clone(),
+            blocked_edges: self.blocked_edges.clone(),
             cross_layer_tracks: self.cross_layer_tracks.clone(),
             attraction_field: self.attraction_field.clone(),
             endpoint_exempt_positions: self.endpoint_exempt_positions.clone(),
@@ -425,6 +428,7 @@ impl GridObstacleMap {
             bga_proximity_radius: self.bga_proximity_radius,
             allowed_cells: self.allowed_cells.clone(),
             source_target_cells: (0..self.num_layers).map(|_| FxHashSet::default()).collect(),
+            blocked_edges: self.blocked_edges.clone(),
             cross_layer_tracks: self.cross_layer_tracks.clone(),
             attraction_field: self.attraction_field.clone(),
             endpoint_exempt_positions: self.endpoint_exempt_positions.clone(),
@@ -1299,6 +1303,11 @@ impl GridObstacleMap {
     #[inline]
     pub fn segment_blocked(&self, gx1: i32, gy1: i32, gx2: i32, gy2: i32,
                            layer: usize, r: f64) -> bool {
+        if !self.blocked_edges.is_empty()
+            && self.blocked_edges.contains(&grid_edge_key((gx1, gy1), (gx2, gy2), layer))
+        {
+            return true;
+        }
         if r <= 0.0 {
             return self.is_blocked(gx2, gy2, layer);
         }
@@ -1734,4 +1743,19 @@ mod rect_tests {
         assert!(fast > 1000, "the box test should still answer off the zones ({fast} fast answers)");
         assert!(zone_boxes > 100, "the cases should cover the zones ({zone_boxes})");
     }
+}
+
+impl GridObstacleMap {
+    pub(crate) fn add_blocked_edge(&mut self, from: (i32, i32), to: (i32, i32), layer: usize) {
+        self.blocked_edges.insert(grid_edge_key(from, to, layer));
+    }
+}
+
+fn grid_edge_key(
+    from: (i32, i32),
+    to: (i32, i32),
+    layer: usize,
+) -> (i32, i32, i32, i32, usize) {
+    let (a, b) = if from <= to { (from, to) } else { (to, from) };
+    (a.0, a.1, b.0, b.1, layer)
 }

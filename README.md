@@ -44,6 +44,13 @@ while the search makes progress toward its target. The default ceiling is zero
 the connection, segment, and iteration count; it does not prove the route is
 impossible. An exhausted search is reported separately.
 
+`maxRouteAttempts` bounds whole-board route plans (default 12). The first four
+retain the existing fixed orderings. Additional attempts prioritize nets that
+were blocked, building their larger connected branches before their aliases.
+Each attempt starts from the original input and retained traces; failed or
+partial routing is never returned as a successful result. Set it to 4 to keep
+the previous retry budget. Explicit bus-member order is preserved.
+
 ## Build
 
 ```bash
@@ -61,7 +68,7 @@ bun run build
 - Multi-layer routing with via insertion.
 - Layer names for `top`, `bottom`, and generated `innerN` layers.
 - KiCad-style layer aliases for `F.Cu` and `B.Cu` in input layer fields.
-- Rectangular obstacle avoidance from `SimpleRouteJson.obstacles`, including `ccwRotationDegrees` for obstacle occupancy and pad escapes.
+- Rectangle, circular, and capsule-shaped oval obstacles from `SimpleRouteJson.obstacles`, including `ccwRotationDegrees` for obstacle occupancy and pad escapes.
 - Obstacle layer filtering through `layer` or `layers`.
 - Connected-obstacle exemptions for the net currently being routed.
 - Routing bounds enforcement from `SimpleRouteJson.bounds`.
@@ -86,7 +93,7 @@ These upstream KiCad Routing Tools features are not available through this npm/W
 - Power/ground plane generation, plane via stitching, plane region repair, or return-via placement.
 - Rip-up and reroute orchestration across failed nets.
 - MPS net ordering, target swap optimization, polarity swapping, or schematic synchronization.
-- Curved, polygonal, or circular obstacle geometry beyond the rectangular obstacle approximation consumed from `SimpleRouteJson`.
+- Polygonal or other curved obstacle geometry beyond rectangles and circular/capsule-shaped ovals.
 - KiCad net classes, design-rule extraction, DRC reporting, or KiCad board-edge geometry parsing.
 
 ## Relationship To Upstream
@@ -106,3 +113,7 @@ existing `busAttractionRadius` option controls the price ramp distance and
 `busAttractionBonus` controls the off-lane cost. Routing geometry and performance
 can change after this update. The adapter caches cell prices without changing
 the cost calculation, and clears that cache when the lane changes.
+
+The [dataset-18 follow-up](benchmarks/dataset18-followup.md) records 9/16 clean
+passes for the tested candidate settings versus 16/16 for the default router,
+with one separate stacked PR per routing or benchmark defect.
