@@ -11,6 +11,7 @@ crate-type = ["cdylib", "rlib"]
 default = ["python"]
 python = ["dep:pyo3", "dep:numpy", "dep:mimalloc", "dep:cfg_eval"]
 wasm = ["dep:wasm-bindgen", "dep:serde", "dep:serde-wasm-bindgen"]
+benchmark-checkpoints = ["wasm"]
 
 [dependencies]
 cfg_eval = { version = "0.1", features = ["items"], optional = true }

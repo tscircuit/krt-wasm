@@ -1,0 +1,955 @@
+{
+  "datasetCommit": "b38e23cb1941084d1f77c935699eff425a902db5",
+  "originalEvaluatorCommit": "2b586c2fdf589d4fd7efaf8bccb302ded055e8cb",
+  "evaluatorCorrectionCommit": "f6daeb8",
+  "evaluatorCorrectionPR": "https://github.com/tscircuit/tscircuit-autorouter/pull/4300",
+  "engineCommit": "5218baf9b571e8203764db49e79619d8758edb16",
+  "nativeOptions": {
+    "gridStep": 0.05,
+    "clearance": 0.1,
+    "maxIterations": 2000000,
+    "maxRouteAttempts": 12
+  },
+  "processWallLimitSeconds": 180,
+  "candidateConcurrency": 3,
+  "publishedConcurrency": 1,
+  "defaultConcurrency": 1,
+  "timingComparisonValid": false,
+  "inputSha256": {
+    "sample003.json": "c5abc751ef4ee68f0369df3d747174c527e47771fb673c61b72bbca0b93bc843",
+    "sample015.json": "cd24268f1713fc03c4c032a937d666fe6fb4d772187190d611ce4e3013a8d6fe",
+    "sample014.json": "cd4fb3f2814dc459650c17ccc21bb1d72a852ab2301fa6c389c1f82305207919",
+    "sample002.json": "1f023bb6fe96a791160f98c845011b802db0857a4b4023407b19a4b2a830ca53",
+    "sample005.json": "3027de7f902a95002172e25378e41c0c826f51e95155317dc97a55864df1b681",
+    "sample013.json": "37b01a5f7cf5ff8f3056ad2c72137085e7608f2444ddfc74d188813c6c0f2554",
+    "sample009.json": "53167849b45863bb21382c13a0464851cdd6d2bd5a4988d9e41962b46c928556",
+    "sample008.json": "86c0bebed1bfe8396c5e1eadaa486f4711a3c9efbed35fdfa65bf092555dd9fd",
+    "sample012.json": "be78defe9bac976077fe427fe2cce0ba54dfc1397ce2a3f9bd3dc0b9f2ce394d",
+    "sample004.json": "be67af8cc71fb962e9c1cf6a6de00b416eb057750b52f4cdd0f95c46f930b083",
+    "sample011.json": "c30aee0833640f6f370ce83c0ad5fc9476d80c40442a7c69f5db6b28af168afd",
+    "sample007.json": "a995e7ec0bbf70d96837b56280b966d3b29e3f7c477126acd0820581106b66d5",
+    "sample006.json": "ccaa924e0b5430bd717ea42bf45712412dba9ecd672853bb7bd3c70d69ed3608",
+    "sample010.json": "54809fdc0cee2685cab2f539bbfc6a68f0714fab47c8982f50037ccc5d32ffdb",
+    "sample001.json": "21a09454dd05b86464cd2d882ea96de7461260bd473e67c87a0e46011e508ea9",
+    "sample016.json": "dfefcf84ec3f1aa45eb058f31e25de646692f0f216f85bf9e98c02457e7611c8"
+  },
+  "summary": {
+    "candidate": {
+      "completed": 9,
+      "clean": 9,
+      "timeouts": 0
+    },
+    "published": {
+      "completed": 3,
+      "clean": 0,
+      "timeouts": 1
+    },
+    "default": {
+      "completed": 16,
+      "clean": 16,
+      "timeouts": 0
+    }
+  },
+  "candidateBundledModuleSha256": "53d5018dee27552b591fba9bbe62bb1a024147e31c1b1e33272b1c0169b0e58b",
+  "candidateWasmSha256": "65e663e322f8fd683b5b15dddb3c4688a48c97cb73011e19a8c635e825f4d200",
+  "results": {
+    "candidate": [
+      {
+        "solved": false,
+        "error": "KRT GridRouter exhausted route-plan retries: attempt 1 RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_net_17 segment 2 after 2000000 iterations; attempt 2 RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_trace_14 segment 0 after 2000000 iterations; attempt 3 RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_net_20 segment 0 after 2000000 iterations; attempt 4 RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_net_46 segment 0 after 2000000 iterations; attempt 5 RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_net_1 segment 31 after 2000000 iterations; attempt 6 RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_net_24 segment 2 after 2000000 iterations; attempt 7 RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_net_11 segment 0 after 2000000 iterations; attempt 8 RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_net_35 segment 0 after 2000000 iterations; attempt 9 RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_trace_44 segment 0 after 2000000 iterations; attempt 10 RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_net_46 segment 0 after 2000000 iterations; attempt 11 RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_net_48 segment 0 after 2000000 iterations; attempt 12 RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_net_13 segment 0 after 2000000 iterations",
+        "kernel": "0.24.18",
+        "moduleSha256": "53d5018dee27552b591fba9bbe62bb1a024147e31c1b1e33272b1c0169b0e58b",
+        "options": {
+          "gridStep": 0.05,
+          "clearance": 0.1,
+          "maxIterations": 2000000,
+          "maxRouteAttempts": 12
+        },
+        "solveMs": 52883.404708,
+        "variant": "candidate",
+        "sample": "sample001",
+        "evaluatorCorrection": "equal-dimension SRJ ovals retain circular SMT copper",
+        "drcErrorCount": null
+      },
+      {
+        "solved": false,
+        "error": "KRT GridRouter exhausted route-plan retries: attempt 1 RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_trace_53 segment 1 after 2000000 iterations; attempt 2 RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_trace_124 segment 0 after 2000000 iterations; attempt 3 RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter search exhausted without a legal path for connection source_net_84 segment 0 after 63556 iterations; attempt 4 RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_trace_108 segment 0 after 2000000 iterations; attempt 5 RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_trace_52 segment 1 after 2000000 iterations; attempt 6 RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_trace_41 segment 0 after 2000000 iterations; attempt 7 RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_net_95 segment 0 after 2000000 iterations; attempt 8 RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_trace_122 segment 0 after 2000000 iterations; attempt 9 RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_trace_48 segment 0 after 2000000 iterations; attempt 10 RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_trace_20 segment 0 after 2000000 iterations; attempt 11 RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_net_56 segment 0 after 2000000 iterations; attempt 12 RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_trace_118 segment 0 after 2000000 iterations",
+        "kernel": "0.24.18",
+        "moduleSha256": "53d5018dee27552b591fba9bbe62bb1a024147e31c1b1e33272b1c0169b0e58b",
+        "options": {
+          "gridStep": 0.05,
+          "clearance": 0.1,
+          "maxIterations": 2000000,
+          "maxRouteAttempts": 12
+        },
+        "solveMs": 86666.07604100001,
+        "variant": "candidate",
+        "sample": "sample002",
+        "evaluatorCorrection": "equal-dimension SRJ ovals retain circular SMT copper",
+        "drcErrorCount": null
+      },
+      {
+        "solved": true,
+        "traceCount": 145,
+        "kernel": "0.24.18",
+        "moduleSha256": "53d5018dee27552b591fba9bbe62bb1a024147e31c1b1e33272b1c0169b0e58b",
+        "options": {
+          "gridStep": 0.05,
+          "clearance": 0.1,
+          "maxIterations": 2000000,
+          "maxRouteAttempts": 12
+        },
+        "solveMs": 3673.595792,
+        "variant": "candidate",
+        "sample": "sample003",
+        "evaluatorCorrection": "equal-dimension SRJ ovals retain circular SMT copper",
+        "originalDrcErrorCount": 2,
+        "correctedPads": 2,
+        "routeGeometrySha256": "94f6a18df503079492f116cb4f16efb1bafd8c957a0ec1c3ff7da905e94e1a97",
+        "drcErrorCount": 0
+      },
+      {
+        "solved": true,
+        "traceCount": 114,
+        "kernel": "0.24.18",
+        "moduleSha256": "53d5018dee27552b591fba9bbe62bb1a024147e31c1b1e33272b1c0169b0e58b",
+        "options": {
+          "gridStep": 0.05,
+          "clearance": 0.1,
+          "maxIterations": 2000000,
+          "maxRouteAttempts": 12
+        },
+        "solveMs": 1906.9662079999998,
+        "variant": "candidate",
+        "sample": "sample004",
+        "evaluatorCorrection": "equal-dimension SRJ ovals retain circular SMT copper",
+        "originalDrcErrorCount": 1,
+        "correctedPads": 2,
+        "routeGeometrySha256": "32815c7c675349f3165c782062ab7df710d5d1cb47bdebd779e84ed0b144f35c",
+        "drcErrorCount": 0
+      },
+      {
+        "solved": true,
+        "traceCount": 172,
+        "kernel": "0.24.18",
+        "moduleSha256": "53d5018dee27552b591fba9bbe62bb1a024147e31c1b1e33272b1c0169b0e58b",
+        "options": {
+          "gridStep": 0.05,
+          "clearance": 0.1,
+          "maxIterations": 2000000,
+          "maxRouteAttempts": 12
+        },
+        "solveMs": 6653.693458000001,
+        "variant": "candidate",
+        "sample": "sample005",
+        "evaluatorCorrection": "equal-dimension SRJ ovals retain circular SMT copper",
+        "originalDrcErrorCount": 0,
+        "correctedPads": 0,
+        "routeGeometrySha256": "3393fd3cc8956033637cd9487256d8dd094c7cf9761b4a098fe2774c072376bb",
+        "drcErrorCount": 0
+      },
+      {
+        "solved": false,
+        "error": "KRT GridRouter exhausted route-plan retries: attempt 1 RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_trace_143 segment 0 after 2000000 iterations; attempt 2 RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_net_24 segment 2 after 2000000 iterations; attempt 3 RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_net_120 segment 0 after 2000000 iterations; attempt 4 RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_net_22 segment 7 after 2000000 iterations; attempt 5 RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter search exhausted without a legal path for connection source_trace_138 segment 0 after 471 iterations; attempt 6 RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_net_1 segment 77 after 2000000 iterations; attempt 7 RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_net_213 segment 0 after 2000000 iterations; attempt 8 RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter search exhausted without a legal path for connection source_trace_121 segment 0 after 1857 iterations; attempt 9 RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter search exhausted without a legal path for connection source_trace_122 segment 0 after 572 iterations; attempt 10 RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter search exhausted without a legal path for connection source_trace_134 segment 0 after 554 iterations; attempt 11 RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_net_22 segment 7 after 2000000 iterations; attempt 12 RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_trace_140 segment 0 after 2000000 iterations",
+        "kernel": "0.24.18",
+        "moduleSha256": "53d5018dee27552b591fba9bbe62bb1a024147e31c1b1e33272b1c0169b0e58b",
+        "options": {
+          "gridStep": 0.05,
+          "clearance": 0.1,
+          "maxIterations": 2000000,
+          "maxRouteAttempts": 12
+        },
+        "solveMs": 59972.825832999995,
+        "variant": "candidate",
+        "sample": "sample006",
+        "evaluatorCorrection": "equal-dimension SRJ ovals retain circular SMT copper",
+        "drcErrorCount": null
+      },
+      {
+        "solved": true,
+        "traceCount": 263,
+        "kernel": "0.24.18",
+        "moduleSha256": "53d5018dee27552b591fba9bbe62bb1a024147e31c1b1e33272b1c0169b0e58b",
+        "options": {
+          "gridStep": 0.05,
+          "clearance": 0.1,
+          "maxIterations": 2000000,
+          "maxRouteAttempts": 12
+        },
+        "solveMs": 63150.030709,
+        "variant": "candidate",
+        "sample": "sample007",
+        "evaluatorCorrection": "equal-dimension SRJ ovals retain circular SMT copper",
+        "originalDrcErrorCount": 12,
+        "correctedPads": 28,
+        "routeGeometrySha256": "c18738f733f72969edafc3bcfa7ab01c75174991b8d6959b3757d9a51bb19b35",
+        "drcErrorCount": 0
+      },
+      {
+        "solved": false,
+        "error": "KRT GridRouter exhausted route-plan retries: attempt 1 RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter search exhausted without a legal path for connection source_net_4 segment 1 after 6659 iterations; attempt 2 RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_net_6 segment 5 after 2000000 iterations; attempt 3 RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_net_45 segment 3 after 2000000 iterations; attempt 4 RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_net_1 segment 2 after 2000000 iterations; attempt 5 RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter search exhausted without a legal path for connection source_trace_5 segment 0 after 1450 iterations; attempt 6 RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_net_59 segment 7 after 2000000 iterations; attempt 7 RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_net_37 segment 1 after 2000000 iterations; attempt 8 RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_net_12 segment 12 after 2000000 iterations; attempt 9 RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_trace_73 segment 0 after 2000000 iterations; attempt 10 RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_net_32 segment 2 after 2000000 iterations; attempt 11 RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_net_101 segment 1 after 2000000 iterations; attempt 12 RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_net_3 segment 48 after 2000000 iterations",
+        "kernel": "0.24.18",
+        "moduleSha256": "53d5018dee27552b591fba9bbe62bb1a024147e31c1b1e33272b1c0169b0e58b",
+        "options": {
+          "gridStep": 0.05,
+          "clearance": 0.1,
+          "maxIterations": 2000000,
+          "maxRouteAttempts": 12
+        },
+        "solveMs": 32237.419292000002,
+        "variant": "candidate",
+        "sample": "sample008",
+        "evaluatorCorrection": "equal-dimension SRJ ovals retain circular SMT copper",
+        "drcErrorCount": null
+      },
+      {
+        "solved": true,
+        "traceCount": 256,
+        "kernel": "0.24.18",
+        "moduleSha256": "53d5018dee27552b591fba9bbe62bb1a024147e31c1b1e33272b1c0169b0e58b",
+        "options": {
+          "gridStep": 0.05,
+          "clearance": 0.1,
+          "maxIterations": 2000000,
+          "maxRouteAttempts": 12
+        },
+        "solveMs": 5899.376042,
+        "variant": "candidate",
+        "sample": "sample009",
+        "evaluatorCorrection": "equal-dimension SRJ ovals retain circular SMT copper",
+        "originalDrcErrorCount": 1,
+        "correctedPads": 9,
+        "routeGeometrySha256": "cb528c71a6264ee23884dcfadd88a7bbf04985b1a663cc508063d066c20038ed",
+        "drcErrorCount": 0
+      },
+      {
+        "solved": true,
+        "traceCount": 310,
+        "kernel": "0.24.18",
+        "moduleSha256": "53d5018dee27552b591fba9bbe62bb1a024147e31c1b1e33272b1c0169b0e58b",
+        "options": {
+          "gridStep": 0.05,
+          "clearance": 0.1,
+          "maxIterations": 2000000,
+          "maxRouteAttempts": 12
+        },
+        "solveMs": 9931.184666,
+        "variant": "candidate",
+        "sample": "sample010",
+        "evaluatorCorrection": "equal-dimension SRJ ovals retain circular SMT copper",
+        "originalDrcErrorCount": 6,
+        "correctedPads": 10,
+        "routeGeometrySha256": "985d9f5e1c7d62062bf24fa762469199468d48ac0acec117e3d1609e69960ddb",
+        "drcErrorCount": 0
+      },
+      {
+        "solved": true,
+        "traceCount": 291,
+        "kernel": "0.24.18",
+        "moduleSha256": "53d5018dee27552b591fba9bbe62bb1a024147e31c1b1e33272b1c0169b0e58b",
+        "options": {
+          "gridStep": 0.05,
+          "clearance": 0.1,
+          "maxIterations": 2000000,
+          "maxRouteAttempts": 12
+        },
+        "solveMs": 16250.949499999999,
+        "variant": "candidate",
+        "sample": "sample011",
+        "evaluatorCorrection": "equal-dimension SRJ ovals retain circular SMT copper",
+        "originalDrcErrorCount": 6,
+        "correctedPads": 16,
+        "routeGeometrySha256": "f8708bc02e9e23aa54960bb8e2d417d7315360ca183d57959cb3f9e1f427bbd8",
+        "drcErrorCount": 0
+      },
+      {
+        "solved": true,
+        "traceCount": 504,
+        "kernel": "0.24.18",
+        "moduleSha256": "53d5018dee27552b591fba9bbe62bb1a024147e31c1b1e33272b1c0169b0e58b",
+        "options": {
+          "gridStep": 0.05,
+          "clearance": 0.1,
+          "maxIterations": 2000000,
+          "maxRouteAttempts": 12
+        },
+        "solveMs": 36769.388958999996,
+        "variant": "candidate",
+        "sample": "sample012",
+        "evaluatorCorrection": "equal-dimension SRJ ovals retain circular SMT copper",
+        "originalDrcErrorCount": 0,
+        "correctedPads": 0,
+        "routeGeometrySha256": "957cf74535551839db01cf4ea5f7ef5803de59e937861099bb095d0a2d8eef41",
+        "drcErrorCount": 0
+      },
+      {
+        "solved": false,
+        "error": "KRT GridRouter exhausted route-plan retries: attempt 1 RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter search exhausted without a legal path for connection source_trace_6 segment 0 after 128 iterations; attempt 2 RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter search exhausted without a legal path for connection source_trace_1 segment 0 after 123 iterations; attempt 3 RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter search exhausted without a legal path for connection source_net_77 segment 0 after 287 iterations; attempt 4 RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter search exhausted without a legal path for connection source_net_18 segment 0 after 110 iterations; attempt 5 RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter search exhausted without a legal path for connection source_net_1 segment 0 after 123 iterations; attempt 6 RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter search exhausted without a legal path for connection source_net_6 segment 0 after 128 iterations; attempt 7 RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter search exhausted without a legal path for connection source_net_1 segment 0 after 123 iterations; attempt 8 RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter search exhausted without a legal path for connection source_net_6 segment 0 after 128 iterations; attempt 9 RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter search exhausted without a legal path for connection source_net_1 segment 0 after 123 iterations; attempt 10 RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter search exhausted without a legal path for connection source_net_6 segment 0 after 128 iterations; attempt 11 RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter search exhausted without a legal path for connection source_net_1 segment 0 after 123 iterations; attempt 12 RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter search exhausted without a legal path for connection source_net_6 segment 0 after 128 iterations",
+        "kernel": "0.24.18",
+        "moduleSha256": "53d5018dee27552b591fba9bbe62bb1a024147e31c1b1e33272b1c0169b0e58b",
+        "options": {
+          "gridStep": 0.05,
+          "clearance": 0.1,
+          "maxIterations": 2000000,
+          "maxRouteAttempts": 12
+        },
+        "solveMs": 5981.065958,
+        "variant": "candidate",
+        "sample": "sample013",
+        "evaluatorCorrection": "equal-dimension SRJ ovals retain circular SMT copper",
+        "drcErrorCount": null
+      },
+      {
+        "solved": false,
+        "error": "KRT GridRouter exhausted route-plan retries: attempt 1 RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter search exhausted without a legal path for connection source_trace_48 segment 0 after 191 iterations; attempt 2 RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_trace_7 segment 0 after 2000000 iterations; attempt 3 RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_net_60 segment 4 after 2000000 iterations; attempt 4 RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_net_54 segment 5 after 2000000 iterations; attempt 5 RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_trace_22 segment 0 after 2000000 iterations; attempt 6 RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_trace_73 segment 0 after 2000000 iterations; attempt 7 RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_net_76 segment 2 after 2000000 iterations; attempt 8 RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_net_8 segment 61 after 2000000 iterations; attempt 9 RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_net_60 segment 6 after 2000000 iterations; attempt 10 RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_trace_22 segment 0 after 2000000 iterations; attempt 11 RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_net_73 segment 0 after 2000000 iterations; attempt 12 RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_net_54 segment 6 after 2000000 iterations",
+        "kernel": "0.24.18",
+        "moduleSha256": "53d5018dee27552b591fba9bbe62bb1a024147e31c1b1e33272b1c0169b0e58b",
+        "options": {
+          "gridStep": 0.05,
+          "clearance": 0.1,
+          "maxIterations": 2000000,
+          "maxRouteAttempts": 12
+        },
+        "solveMs": 25079.059375,
+        "variant": "candidate",
+        "sample": "sample014",
+        "evaluatorCorrection": "equal-dimension SRJ ovals retain circular SMT copper",
+        "drcErrorCount": null
+      },
+      {
+        "solved": false,
+        "error": "KRT GridRouter exhausted route-plan retries: attempt 1 RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter search exhausted without a legal path for connection source_net_27 segment 1 after 1769 iterations; attempt 2 RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_net_13 segment 4 after 2000000 iterations; attempt 3 RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_net_81 segment 0 after 2000000 iterations; attempt 4 RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter search exhausted without a legal path for connection source_net_49 segment 0 after 342 iterations; attempt 5 RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter search exhausted without a legal path for connection source_net_49 segment 0 after 394 iterations; attempt 6 RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_net_13 segment 3 after 2000000 iterations; attempt 7 RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter search exhausted without a legal path for connection source_net_49 segment 0 after 394 iterations; attempt 8 RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_trace_81 segment 0 after 2000000 iterations; attempt 9 RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_trace_16 segment 0 after 2000000 iterations; attempt 10 RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter search exhausted without a legal path for connection source_trace_93 segment 0 after 221 iterations; attempt 11 RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter search exhausted without a legal path for connection source_net_99 segment 0 after 646 iterations; attempt 12 RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter search limit reached; increase maxIterations or maxIterationsCeiling for connection source_trace_81 segment 0 after 2000000 iterations",
+        "kernel": "0.24.18",
+        "moduleSha256": "53d5018dee27552b591fba9bbe62bb1a024147e31c1b1e33272b1c0169b0e58b",
+        "options": {
+          "gridStep": 0.05,
+          "clearance": 0.1,
+          "maxIterations": 2000000,
+          "maxRouteAttempts": 12
+        },
+        "solveMs": 53562.398791,
+        "variant": "candidate",
+        "sample": "sample015",
+        "evaluatorCorrection": "equal-dimension SRJ ovals retain circular SMT copper",
+        "drcErrorCount": null
+      },
+      {
+        "solved": true,
+        "traceCount": 269,
+        "kernel": "0.24.18",
+        "moduleSha256": "53d5018dee27552b591fba9bbe62bb1a024147e31c1b1e33272b1c0169b0e58b",
+        "options": {
+          "gridStep": 0.05,
+          "clearance": 0.1,
+          "maxIterations": 2000000,
+          "maxRouteAttempts": 12
+        },
+        "solveMs": 4136.647666,
+        "variant": "candidate",
+        "sample": "sample016",
+        "evaluatorCorrection": "equal-dimension SRJ ovals retain circular SMT copper",
+        "originalDrcErrorCount": 11,
+        "correctedPads": 13,
+        "routeGeometrySha256": "0b4e3473860ca0ce99de9bf773d362bc5287510442b8fd2a6ac2ca346d613644",
+        "drcErrorCount": 0
+      }
+    ],
+    "published": [
+      {
+        "solved": false,
+        "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_net_3 segment 3; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_14 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_23 segment 1; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_39 segment 4",
+        "kernel": "0.24.1",
+        "moduleSha256": "026696971b78e1454f8beb0b2a1bbd325d6177db679ad7bafd30a4488fdf2f1d",
+        "options": {
+          "gridStep": 0.05,
+          "clearance": 0.1,
+          "maxIterations": 2000000
+        },
+        "solveMs": 19908.579792,
+        "variant": "published",
+        "sample": "sample001",
+        "evaluatorCorrection": "equal-dimension SRJ ovals retain circular SMT copper",
+        "drcErrorCount": null
+      },
+      {
+        "solved": false,
+        "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_14 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_124 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_56 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_trace_129 segment 0",
+        "kernel": "0.24.1",
+        "moduleSha256": "026696971b78e1454f8beb0b2a1bbd325d6177db679ad7bafd30a4488fdf2f1d",
+        "options": {
+          "gridStep": 0.05,
+          "clearance": 0.1,
+          "maxIterations": 2000000
+        },
+        "solveMs": 51560.378583000005,
+        "variant": "published",
+        "sample": "sample002",
+        "evaluatorCorrection": "equal-dimension SRJ ovals retain circular SMT copper",
+        "drcErrorCount": null
+      },
+      {
+        "solved": true,
+        "traceCount": 98,
+        "kernel": "0.24.1",
+        "moduleSha256": "026696971b78e1454f8beb0b2a1bbd325d6177db679ad7bafd30a4488fdf2f1d",
+        "options": {
+          "gridStep": 0.05,
+          "clearance": 0.1,
+          "maxIterations": 2000000
+        },
+        "solveMs": 7225.182125,
+        "variant": "published",
+        "sample": "sample003",
+        "evaluatorCorrection": "equal-dimension SRJ ovals retain circular SMT copper",
+        "originalDrcErrorCount": 173,
+        "correctedPads": 2,
+        "routeGeometrySha256": "3d60395f2fa6ecdf56b21871503e0a2ffddf381ec4cd711fa286b012e5973650",
+        "drcErrorCount": 173
+      },
+      {
+        "solved": false,
+        "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_3 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_3 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_12 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_3 segment 0",
+        "kernel": "0.24.1",
+        "moduleSha256": "026696971b78e1454f8beb0b2a1bbd325d6177db679ad7bafd30a4488fdf2f1d",
+        "options": {
+          "gridStep": 0.05,
+          "clearance": 0.1,
+          "maxIterations": 2000000
+        },
+        "solveMs": 1157.688625,
+        "variant": "published",
+        "sample": "sample004",
+        "evaluatorCorrection": "equal-dimension SRJ ovals retain circular SMT copper",
+        "drcErrorCount": null
+      },
+      {
+        "solved": true,
+        "traceCount": 124,
+        "kernel": "0.24.1",
+        "moduleSha256": "026696971b78e1454f8beb0b2a1bbd325d6177db679ad7bafd30a4488fdf2f1d",
+        "options": {
+          "gridStep": 0.05,
+          "clearance": 0.1,
+          "maxIterations": 2000000
+        },
+        "solveMs": 30681.031167,
+        "variant": "published",
+        "sample": "sample005",
+        "evaluatorCorrection": "equal-dimension SRJ ovals retain circular SMT copper",
+        "originalDrcErrorCount": 63,
+        "correctedPads": 0,
+        "routeGeometrySha256": "8311c6588316f38ba2eadc9080bcd849b8fbb4e62beb7bec89535bed06fe62fc",
+        "drcErrorCount": 63
+      },
+      {
+        "solved": false,
+        "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_146 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_net_24 segment 2; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_127 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_24 segment 5",
+        "kernel": "0.24.1",
+        "moduleSha256": "026696971b78e1454f8beb0b2a1bbd325d6177db679ad7bafd30a4488fdf2f1d",
+        "options": {
+          "gridStep": 0.05,
+          "clearance": 0.1,
+          "maxIterations": 2000000
+        },
+        "solveMs": 15301.15325,
+        "variant": "published",
+        "sample": "sample006",
+        "evaluatorCorrection": "equal-dimension SRJ ovals retain circular SMT copper",
+        "drcErrorCount": null
+      },
+      {
+        "solved": false,
+        "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_net_24 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_net_57 segment 2; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_18 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_47 segment 1",
+        "kernel": "0.24.1",
+        "moduleSha256": "026696971b78e1454f8beb0b2a1bbd325d6177db679ad7bafd30a4488fdf2f1d",
+        "options": {
+          "gridStep": 0.05,
+          "clearance": 0.1,
+          "maxIterations": 2000000
+        },
+        "solveMs": 47874.404041,
+        "variant": "published",
+        "sample": "sample007",
+        "evaluatorCorrection": "equal-dimension SRJ ovals retain circular SMT copper",
+        "drcErrorCount": null
+      },
+      {
+        "solved": false,
+        "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_74 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_net_71 segment 1; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_71 segment 1; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_12 segment 12",
+        "kernel": "0.24.1",
+        "moduleSha256": "026696971b78e1454f8beb0b2a1bbd325d6177db679ad7bafd30a4488fdf2f1d",
+        "options": {
+          "gridStep": 0.05,
+          "clearance": 0.1,
+          "maxIterations": 2000000
+        },
+        "solveMs": 8082.179416999999,
+        "variant": "published",
+        "sample": "sample008",
+        "evaluatorCorrection": "equal-dimension SRJ ovals retain circular SMT copper",
+        "drcErrorCount": null
+      },
+      {
+        "solved": false,
+        "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_14 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_net_36 segment 26; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_20 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_20 segment 0",
+        "kernel": "0.24.1",
+        "moduleSha256": "026696971b78e1454f8beb0b2a1bbd325d6177db679ad7bafd30a4488fdf2f1d",
+        "options": {
+          "gridStep": 0.05,
+          "clearance": 0.1,
+          "maxIterations": 2000000
+        },
+        "solveMs": 17705.270666,
+        "variant": "published",
+        "sample": "sample009",
+        "evaluatorCorrection": "equal-dimension SRJ ovals retain circular SMT copper",
+        "drcErrorCount": null
+      },
+      {
+        "solved": false,
+        "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_net_39 segment 3; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_net_38 segment 1; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_1 segment 67; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_52 segment 4",
+        "kernel": "0.24.1",
+        "moduleSha256": "026696971b78e1454f8beb0b2a1bbd325d6177db679ad7bafd30a4488fdf2f1d",
+        "options": {
+          "gridStep": 0.05,
+          "clearance": 0.1,
+          "maxIterations": 2000000
+        },
+        "solveMs": 55375.325167,
+        "variant": "published",
+        "sample": "sample010",
+        "evaluatorCorrection": "equal-dimension SRJ ovals retain circular SMT copper",
+        "drcErrorCount": null
+      },
+      {
+        "solved": false,
+        "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_32 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_net_5 segment 71; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_1 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_trace_60 segment 0",
+        "kernel": "0.24.1",
+        "moduleSha256": "026696971b78e1454f8beb0b2a1bbd325d6177db679ad7bafd30a4488fdf2f1d",
+        "options": {
+          "gridStep": 0.05,
+          "clearance": 0.1,
+          "maxIterations": 2000000
+        },
+        "solveMs": 33010.749749999995,
+        "variant": "published",
+        "sample": "sample011",
+        "evaluatorCorrection": "equal-dimension SRJ ovals retain circular SMT copper",
+        "drcErrorCount": null
+      },
+      {
+        "solved": false,
+        "timeout": true,
+        "variant": "published",
+        "sample": "sample012",
+        "evaluatorCorrection": "equal-dimension SRJ ovals retain circular SMT copper",
+        "drcErrorCount": null
+      },
+      {
+        "solved": false,
+        "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_35 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_trace_35 segment 0; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_51 segment 3; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_18 segment 0",
+        "kernel": "0.24.1",
+        "moduleSha256": "026696971b78e1454f8beb0b2a1bbd325d6177db679ad7bafd30a4488fdf2f1d",
+        "options": {
+          "gridStep": 0.05,
+          "clearance": 0.1,
+          "maxIterations": 2000000
+        },
+        "solveMs": 8805.2185,
+        "variant": "published",
+        "sample": "sample013",
+        "evaluatorCorrection": "equal-dimension SRJ ovals retain circular SMT copper",
+        "drcErrorCount": null
+      },
+      {
+        "solved": false,
+        "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_trace_7 segment 0; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_net_56 segment 6; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_76 segment 1; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_45 segment 7",
+        "kernel": "0.24.1",
+        "moduleSha256": "026696971b78e1454f8beb0b2a1bbd325d6177db679ad7bafd30a4488fdf2f1d",
+        "options": {
+          "gridStep": 0.05,
+          "clearance": 0.1,
+          "maxIterations": 2000000
+        },
+        "solveMs": 9938.227458000001,
+        "variant": "published",
+        "sample": "sample014",
+        "evaluatorCorrection": "equal-dimension SRJ ovals retain circular SMT copper",
+        "drcErrorCount": null
+      },
+      {
+        "solved": false,
+        "error": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: CenterOut, ungrouped_order: Original }: KRT GridRouter found no route for connection source_net_13 segment 4; RoutePlanStrategy { bus_order: AdjacentFirst, ungrouped_order: ShortestFirst }: KRT GridRouter found no route for connection source_net_13 segment 4; RoutePlanStrategy { bus_order: Physical, ungrouped_order: Reverse }: KRT GridRouter found no route for connection source_net_49 segment 0; RoutePlanStrategy { bus_order: ReversePhysical, ungrouped_order: LongestFirst }: KRT GridRouter found no route for connection source_net_13 segment 4",
+        "kernel": "0.24.1",
+        "moduleSha256": "026696971b78e1454f8beb0b2a1bbd325d6177db679ad7bafd30a4488fdf2f1d",
+        "options": {
+          "gridStep": 0.05,
+          "clearance": 0.1,
+          "maxIterations": 2000000
+        },
+        "solveMs": 59399.043416,
+        "variant": "published",
+        "sample": "sample015",
+        "evaluatorCorrection": "equal-dimension SRJ ovals retain circular SMT copper",
+        "drcErrorCount": null
+      },
+      {
+        "solved": true,
+        "traceCount": 118,
+        "kernel": "0.24.1",
+        "moduleSha256": "026696971b78e1454f8beb0b2a1bbd325d6177db679ad7bafd30a4488fdf2f1d",
+        "options": {
+          "gridStep": 0.05,
+          "clearance": 0.1,
+          "maxIterations": 2000000
+        },
+        "solveMs": 24437.905625000003,
+        "variant": "published",
+        "sample": "sample016",
+        "evaluatorCorrection": "equal-dimension SRJ ovals retain circular SMT copper",
+        "originalDrcErrorCount": 159,
+        "correctedPads": 13,
+        "routeGeometrySha256": "39f6d2a9ed19b8f8d3a5e7cd4d2e66bfabc2dc74a436e5d69628ac6a6556394f",
+        "drcErrorCount": 159
+      }
+    ],
+    "default": [
+      {
+        "sample": "sample001",
+        "variant": "default",
+        "options": {
+          "gridStep": 0.1,
+          "clearance": 0.2,
+          "maxIterations": 300000
+        },
+        "connections": 115,
+        "solveMs": 3449.953375,
+        "traceCount": 205,
+        "traceLength": 2204.5718536214727,
+        "viaCount": 158,
+        "solved": true,
+        "peakRssKiB": 930768,
+        "evaluatorCorrection": "equal-dimension SRJ ovals retain circular SMT copper",
+        "originalDrcErrorCount": 0,
+        "correctedPads": 4,
+        "routeGeometrySha256": "da24ab198e0dcf18cce976eb8afe00f3fc13307e144b9999832322135ac3e156",
+        "drcErrorCount": 0
+      },
+      {
+        "sample": "sample002",
+        "variant": "default",
+        "options": {
+          "gridStep": 0.1,
+          "clearance": 0.2,
+          "maxIterations": 300000
+        },
+        "connections": 224,
+        "solveMs": 27330.259292,
+        "traceCount": 244,
+        "traceLength": 4736.24153511219,
+        "viaCount": 547,
+        "solved": true,
+        "peakRssKiB": 1639792,
+        "evaluatorCorrection": "equal-dimension SRJ ovals retain circular SMT copper",
+        "originalDrcErrorCount": 0,
+        "correctedPads": 0,
+        "routeGeometrySha256": "993c7654f352afda667433e63edde35aa1afdd8905bcf0f270673446609c09ad",
+        "drcErrorCount": 0
+      },
+      {
+        "sample": "sample003",
+        "variant": "default",
+        "options": {
+          "gridStep": 0.1,
+          "clearance": 0.2,
+          "maxIterations": 300000
+        },
+        "connections": 103,
+        "solveMs": 3344.847541,
+        "traceCount": 145,
+        "traceLength": 882.4585926566818,
+        "viaCount": 82,
+        "solved": true,
+        "peakRssKiB": 907040,
+        "evaluatorCorrection": "equal-dimension SRJ ovals retain circular SMT copper",
+        "originalDrcErrorCount": 0,
+        "correctedPads": 2,
+        "routeGeometrySha256": "9fc05a0f015059acd6480cfb451daee2d0c1f89583e063bc65fa5a25faacf1a1",
+        "drcErrorCount": 0
+      },
+      {
+        "sample": "sample004",
+        "variant": "default",
+        "options": {
+          "gridStep": 0.1,
+          "clearance": 0.2,
+          "maxIterations": 300000
+        },
+        "connections": 105,
+        "solveMs": 10542.598415999999,
+        "traceCount": 114,
+        "traceLength": 985.4107684337342,
+        "viaCount": 133,
+        "solved": true,
+        "peakRssKiB": 1291664,
+        "evaluatorCorrection": "equal-dimension SRJ ovals retain circular SMT copper",
+        "originalDrcErrorCount": 0,
+        "correctedPads": 2,
+        "routeGeometrySha256": "98e21341d7c342edf79821d49f5fc7082bec74ef085b13993d9584fbd59d0272",
+        "drcErrorCount": 0
+      },
+      {
+        "sample": "sample005",
+        "variant": "default",
+        "options": {
+          "gridStep": 0.1,
+          "clearance": 0.2,
+          "maxIterations": 300000
+        },
+        "connections": 142,
+        "solveMs": 2486.829291,
+        "traceCount": 172,
+        "traceLength": 2001.9631353290054,
+        "viaCount": 142,
+        "solved": true,
+        "peakRssKiB": 781728,
+        "evaluatorCorrection": "equal-dimension SRJ ovals retain circular SMT copper",
+        "originalDrcErrorCount": 0,
+        "correctedPads": 0,
+        "routeGeometrySha256": "013324220c59b54ecc6512d1b7493b82e33c5e97bbc1a948a51c26bf7832100c",
+        "drcErrorCount": 0
+      },
+      {
+        "sample": "sample006",
+        "variant": "default",
+        "options": {
+          "gridStep": 0.1,
+          "clearance": 0.2,
+          "maxIterations": 300000
+        },
+        "connections": 290,
+        "solveMs": 18162.336584,
+        "traceCount": 255,
+        "traceLength": 1722.1973173838635,
+        "viaCount": 272,
+        "solved": true,
+        "peakRssKiB": 2664048,
+        "evaluatorCorrection": "equal-dimension SRJ ovals retain circular SMT copper",
+        "originalDrcErrorCount": 0,
+        "correctedPads": 85,
+        "routeGeometrySha256": "ca29496c048094c3f9a87754a4d6c7417ac0defd70f068420eee4c41e0f314bd",
+        "drcErrorCount": 0
+      },
+      {
+        "sample": "sample007",
+        "variant": "default",
+        "options": {
+          "gridStep": 0.1,
+          "clearance": 0.2,
+          "maxIterations": 300000
+        },
+        "connections": 188,
+        "solveMs": 4173.480791,
+        "traceCount": 263,
+        "traceLength": 2554.055441335674,
+        "viaCount": 200,
+        "solved": true,
+        "peakRssKiB": 1300496,
+        "evaluatorCorrection": "equal-dimension SRJ ovals retain circular SMT copper",
+        "originalDrcErrorCount": 0,
+        "correctedPads": 28,
+        "routeGeometrySha256": "e35c992d32a0a4e6ac4189b17ddea3829d723bad68d7dceeab828ee96b5c7bcc",
+        "drcErrorCount": 0
+      },
+      {
+        "sample": "sample008",
+        "variant": "default",
+        "options": {
+          "gridStep": 0.1,
+          "clearance": 0.2,
+          "maxIterations": 300000
+        },
+        "connections": 187,
+        "solveMs": 11761.636584,
+        "traceCount": 361,
+        "traceLength": 1874.0345972908394,
+        "viaCount": 276,
+        "solved": true,
+        "peakRssKiB": 1665584,
+        "evaluatorCorrection": "equal-dimension SRJ ovals retain circular SMT copper",
+        "originalDrcErrorCount": 0,
+        "correctedPads": 0,
+        "routeGeometrySha256": "48961820ce599ea59879d3532721c8f97cf6b0ac6867f56e9d1047b1996da91b",
+        "drcErrorCount": 0
+      },
+      {
+        "sample": "sample009",
+        "variant": "default",
+        "options": {
+          "gridStep": 0.1,
+          "clearance": 0.2,
+          "maxIterations": 300000
+        },
+        "connections": 169,
+        "solveMs": 4846.428667,
+        "traceCount": 256,
+        "traceLength": 1276.7872065463396,
+        "viaCount": 116,
+        "solved": true,
+        "peakRssKiB": 1228976,
+        "evaluatorCorrection": "equal-dimension SRJ ovals retain circular SMT copper",
+        "originalDrcErrorCount": 0,
+        "correctedPads": 9,
+        "routeGeometrySha256": "227cc78df71197c8705e94c9f036116fcd35c43abc83d50a5ee9abeb037920d2",
+        "drcErrorCount": 0
+      },
+      {
+        "sample": "sample010",
+        "variant": "default",
+        "options": {
+          "gridStep": 0.1,
+          "clearance": 0.2,
+          "maxIterations": 300000
+        },
+        "connections": 154,
+        "solveMs": 4812.339292000001,
+        "traceCount": 310,
+        "traceLength": 1667.6646219579231,
+        "viaCount": 158,
+        "solved": true,
+        "peakRssKiB": 1218752,
+        "evaluatorCorrection": "equal-dimension SRJ ovals retain circular SMT copper",
+        "originalDrcErrorCount": 0,
+        "correctedPads": 10,
+        "routeGeometrySha256": "7593eb230fe73fd767875f795d97e7e7f7f236b5412e9a8c79a35f4aa7eb8651",
+        "drcErrorCount": 0
+      },
+      {
+        "sample": "sample011",
+        "variant": "default",
+        "options": {
+          "gridStep": 0.1,
+          "clearance": 0.2,
+          "maxIterations": 300000
+        },
+        "connections": 213,
+        "solveMs": 4651.837458999999,
+        "traceCount": 289,
+        "traceLength": 1866.0441289211224,
+        "viaCount": 185,
+        "solved": true,
+        "peakRssKiB": 1270016,
+        "evaluatorCorrection": "equal-dimension SRJ ovals retain circular SMT copper",
+        "originalDrcErrorCount": 0,
+        "correctedPads": 16,
+        "routeGeometrySha256": "f1a467e135a73ead0f24604975b0e3f0694fbeb11fb17c68278f6ba45ef42494",
+        "drcErrorCount": 0
+      },
+      {
+        "sample": "sample012",
+        "variant": "default",
+        "options": {
+          "gridStep": 0.1,
+          "clearance": 0.2,
+          "maxIterations": 300000
+        },
+        "connections": 295,
+        "solveMs": 15202.556417,
+        "traceCount": 504,
+        "traceLength": 5498.746042539155,
+        "viaCount": 298,
+        "solved": true,
+        "peakRssKiB": 2374336,
+        "evaluatorCorrection": "equal-dimension SRJ ovals retain circular SMT copper",
+        "originalDrcErrorCount": 0,
+        "correctedPads": 0,
+        "routeGeometrySha256": "85b28646f5e94f598fce79a5bcfc31d181d370e76731989e6cc647dfd8569855",
+        "drcErrorCount": 0
+      },
+      {
+        "sample": "sample013",
+        "variant": "default",
+        "options": {
+          "gridStep": 0.1,
+          "clearance": 0.2,
+          "maxIterations": 300000
+        },
+        "connections": 176,
+        "solveMs": 10902.190332999999,
+        "traceCount": 238,
+        "traceLength": 1664.4899695955596,
+        "viaCount": 188,
+        "solved": true,
+        "peakRssKiB": 1739984,
+        "evaluatorCorrection": "equal-dimension SRJ ovals retain circular SMT copper",
+        "originalDrcErrorCount": 0,
+        "correctedPads": 146,
+        "routeGeometrySha256": "3a3566add0840b45b348557c93e0af0853eab6fe8892a65baa30bed733788620",
+        "drcErrorCount": 0
+      },
+      {
+        "sample": "sample014",
+        "variant": "default",
+        "options": {
+          "gridStep": 0.1,
+          "clearance": 0.2,
+          "maxIterations": 300000
+        },
+        "connections": 180,
+        "solveMs": 33480.201167,
+        "traceCount": 238,
+        "traceLength": 2194.801702053181,
+        "viaCount": 261,
+        "solved": true,
+        "peakRssKiB": 2188896,
+        "evaluatorCorrection": "equal-dimension SRJ ovals retain circular SMT copper",
+        "originalDrcErrorCount": 0,
+        "correctedPads": 128,
+        "routeGeometrySha256": "20bee4b1d8527e73bd2391a0654af9eb91ad5e97069f33f8da1fe6517971f535",
+        "drcErrorCount": 0
+      },
+      {
+        "sample": "sample015",
+        "variant": "default",
+        "options": {
+          "gridStep": 0.1,
+          "clearance": 0.2,
+          "maxIterations": 300000
+        },
+        "connections": 226,
+        "solveMs": 26956.209209,
+        "traceCount": 461,
+        "traceLength": 2231.9783100704253,
+        "viaCount": 316,
+        "solved": true,
+        "peakRssKiB": 2906976,
+        "evaluatorCorrection": "equal-dimension SRJ ovals retain circular SMT copper",
+        "originalDrcErrorCount": 0,
+        "correctedPads": 15,
+        "routeGeometrySha256": "e8943de087f9581880b26726f076ee9fafcbb297668afa6e98a67142926a9ac7",
+        "drcErrorCount": 0
+      },
+      {
+        "sample": "sample016",
+        "variant": "default",
+        "options": {
+          "gridStep": 0.1,
+          "clearance": 0.2,
+          "maxIterations": 300000
+        },
+        "connections": 129,
+        "solveMs": 7654.274,
+        "traceCount": 269,
+        "traceLength": 980.6678364048748,
+        "viaCount": 102,
+        "solved": true,
+        "peakRssKiB": 1383840,
+        "evaluatorCorrection": "equal-dimension SRJ ovals retain circular SMT copper",
+        "originalDrcErrorCount": 0,
+        "correctedPads": 13,
+        "routeGeometrySha256": "18bd39de450e3ee88311af7913312388fe6eea12e2f4d0337bce04fc42f7aa41",
+        "drcErrorCount": 0
+      }
+    ]
+  }
+}
