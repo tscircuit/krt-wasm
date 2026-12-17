@@ -51,6 +51,14 @@ Each attempt starts from the original input and retained traces; failed or
 partial routing is never returned as a successful result. Set it to 4 to keep
 the previous retry budget. Explicit bus-member order is preserved.
 
+`maxRipUpAttempts` optionally adds a bounded recovery pass for boards without
+explicit buses after the normal route plans fail. It finds which routed nets
+block a failed connection, removes their generated copper, and reroutes them.
+Retained input copper stays fixed. The default is zero, and the router only
+returns success after every net has been routed. `ripUpCongestionCost` (default
+zero) adds a per-cell cost near movable copper during the trial search. A
+positive value favors routes that need fewer existing traces moved.
+
 ## Build
 
 ```bash
