@@ -460,6 +460,21 @@ fn route_connection(
         connection.points_to_connect.iter().collect()
     };
 
+    let mut obstacles = build_obstacle_map(
+        input,
+        options,
+        layer_count,
+        &connection_ids,
+        &state.geometry,
+        width,
+        via_pad_diameter,
+    );
+    if let Some(costs) = &state.trial_costs {
+        obstacles.layer_proximity_costs.clone_from(&costs.layer_proximity_costs);
+    }
+    let same_net_via_spacing = via_pad_diameter + options.clearance
+        + options.track_margin.max(0) as f64 * options.grid_step;
+
     for segment_index in 0..(route_points.len() - 1) {
         let start = route_points[0];
         let end = route_points[segment_index + 1];
@@ -469,18 +484,6 @@ fn route_connection(
         let end_root = physical_root(&state.components, &end_key);
         if start_root == end_root {
             continue;
-        }
-        let mut obstacles = build_obstacle_map(
-            input,
-            options,
-            layer_count,
-            &connection_ids,
-            &state.geometry,
-            width,
-            via_pad_diameter,
-        );
-        if let Some(costs) = &state.trial_costs {
-            obstacles.layer_proximity_costs.clone_from(&costs.layer_proximity_costs);
         }
         let mut sources = connected_terminal_states(state, &start_root);
         // An explicit source trace can require its named pad as the physical
@@ -580,7 +583,12 @@ fn route_connection(
         }
 
 
+        // Other copper is fixed throughout this connection. Its new branches
+        // only affect same-net via spacing on the next search.
         let via_positions = get_path_via_positions(&path);
+        for &(x, y) in &via_positions {
+            reserve_via_halo(&mut obstacles, x, y, same_net_via_spacing, options.grid_step);
+        }
         state.geometry.push(RoutedTraceGeometry {
             via_positions,
             cells: path.clone(),
