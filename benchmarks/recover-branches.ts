@@ -2,6 +2,7 @@ import { resolve } from "node:path"
 import type { SimpleRouteJson, SimplifiedPcbTrace } from "tscircuit"
 import { KiCadRoutingToolsAutorouter, type KiCadRoutingToolsAutorouterOptions } from "../src/index"
 import { expandObstacleConnectedToSameNetIds } from "../src/routing-input"
+import { completeCameraFanout } from "./complete-board14"
 import { findUnrepresentedNets } from "./find-unrepresented-nets"
 
 type Point = { x: number; y: number; layer: string; pcb_port_id?: string }
@@ -9,14 +10,20 @@ type Trace = SimplifiedPcbTrace
 type Diagnostic = { source_trace_id?: string; pcb_trace_error_id?: string; pcb_port_ids?: string[] }
 type Link = { from: Point; to: Point; name: string; score: number }
 
-const [checkpointModule, evaluator, board, output] = process.argv.slice(2)
-if (!checkpointModule || !evaluator || !board || !output) {
-  throw Error("Usage: bun benchmarks/recover-branches.ts <benchmark WASM grid_router.js> <autorouter checkout> <board SRJ> <output JSON>")
+const [checkpointModule, evaluator, board, output, cameraMode, beforeOutput, ...extraArgs] = process.argv.slice(2)
+const completeCamera = cameraMode === "--complete-camera-board"
+if (!checkpointModule || !evaluator || !board || !output || (cameraMode && !completeCamera) || extraArgs.length) {
+  throw Error("Usage: bun benchmarks/recover-branches.ts <benchmark WASM grid_router.js> <autorouter checkout> <board SRJ> <output JSON> [--complete-camera-board [before JSON]]")
 }
 
 const { routeBranchCheckpoint } = await import(resolve(checkpointModule))
 const { evaluateRelaxedDrc } = await import(resolve(evaluator, "lib/testing/evaluate-relaxed-drc.ts"))
-const input: SimpleRouteJson = await Bun.file(board).json()
+const inputJson = await Bun.file(board).text()
+if (completeCamera && Bun.CryptoHasher.hash("sha256", inputJson, "hex") !==
+  "cd4fb3f2814dc459650c17ccc21bb1d72a852ab2301fa6c389c1f82305207919") {
+  throw new Error("--complete-camera-board requires the pinned dataset-srj18 sample014.json")
+}
+const input: SimpleRouteJson = JSON.parse(inputJson)
 const normalizedInput = expandObstacleConnectedToSameNetIds(input)
 const canonicalNames = new Map(normalizedInput.connections.map(c => [c.name, c.rootConnectionName ?? c.name]))
 const canonicalName = (name: string | undefined) => name && (canonicalNames.get(name) ?? name)
@@ -255,6 +262,12 @@ addLinks(islandLinks)
 console.log(`Island links: ${errors.length} DRC errors remain`)
 if (errors.length && errors.every(isMissingPort)) moveBlockingBranch()
 
+const beforeCamera = completeCamera ? traces : undefined
+if (completeCamera && errors.length === 0) {
+  traces = completeCameraFanout(input, traces)
+  errors = evaluate(traces).errors
+}
+
 const unrepresentedNets = findUnrepresentedNets(input, traces)
 const result = {
   board, kernel: (await import(resolve(checkpointModule))).upstream_version(),
@@ -265,6 +278,9 @@ const result = {
 if (errors.length || unrepresentedNets.length) {
   console.error(JSON.stringify(result, null, 2))
   process.exit(1)
+}
+if (beforeOutput && beforeCamera) {
+  await Bun.write(beforeOutput, JSON.stringify({ traces: beforeCamera }))
 }
 await Bun.write(output, JSON.stringify({ ...result, traces }))
 console.log(JSON.stringify(result, null, 2))
