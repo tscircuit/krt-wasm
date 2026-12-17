@@ -113,3 +113,7 @@ existing `busAttractionRadius` option controls the price ramp distance and
 `busAttractionBonus` controls the off-lane cost. Routing geometry and performance
 can change after this update. The adapter caches cell prices without changing
 the cost calculation, and clears that cache when the lane changes.
+
+The [dataset-18 follow-up](benchmarks/dataset18-followup.md) records 9/16 clean
+passes for the tested candidate settings versus 16/16 for the default router,
+with one separate stacked PR per routing or benchmark defect.
