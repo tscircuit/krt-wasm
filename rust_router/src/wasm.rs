@@ -52,6 +52,8 @@ struct Obstacle {
     width: f64,
     height: f64,
     #[serde(default)]
+    ccw_rotation_degrees: f64,
+    #[serde(default)]
     layers: Vec<String>,
     #[serde(default)]
     layer: Option<String>,
@@ -831,7 +833,9 @@ fn build_obstacle_map(
         for layer in obstacle_layers(obstacle, layer_count) {
             for gx in obs_min_gx..=obs_max_gx {
                 for gy in obs_min_gy..=obs_max_gy {
-                    obstacles.add_blocked_cell(gx, gy, layer);
+                    if obstacle_blocks_cell(obstacle, gx, gy, options.grid_step, obstacle_to_wire_margin) {
+                        obstacles.add_blocked_cell(gx, gy, layer);
+                    }
                 }
             }
         }
@@ -847,7 +851,9 @@ fn build_obstacle_map(
         );
         for gx in via_min_gx..=via_max_gx {
             for gy in via_min_gy..=via_max_gy {
-                obstacles.add_blocked_via(gx, gy);
+                if obstacle_blocks_cell(obstacle, gx, gy, options.grid_step, obstacle_to_via_margin) {
+                    obstacles.add_blocked_via(gx, gy);
+                }
             }
         }
     }
@@ -987,8 +993,9 @@ fn obstacle_grid_bounds(
     min_gy: i32,
     max_gy: i32,
 ) -> (i32, i32, i32, i32) {
-    let half_width = obstacle.width / 2.0 + margin;
-    let half_height = obstacle.height / 2.0 + margin;
+    let (sin, cos) = obstacle.ccw_rotation_degrees.to_radians().sin_cos();
+    let half_width = (obstacle.width / 2.0 + margin) * cos.abs() + (obstacle.height / 2.0 + margin) * sin.abs();
+    let half_height = (obstacle.width / 2.0 + margin) * sin.abs() + (obstacle.height / 2.0 + margin) * cos.abs();
     let obs_min_gx = to_grid_floor(obstacle.center.x - half_width, grid_step).max(min_gx);
     let obs_max_gx = to_grid_ceil(obstacle.center.x + half_width, grid_step).min(max_gx);
     let obs_min_gy = to_grid_floor(obstacle.center.y - half_height, grid_step).max(min_gy);
@@ -1111,31 +1118,18 @@ fn add_single_layer_pad_breakout_states(
     layer: u8,
     grid_step: f64,
 ) {
-    let x_min = to_grid(
-        obstacle.center.x - obstacle.width / 2.0 - grid_step,
-        grid_step,
-    );
-    let x_max = to_grid(
-        obstacle.center.x + obstacle.width / 2.0 + grid_step,
-        grid_step,
-    );
-    let y_min = to_grid(
-        obstacle.center.y - obstacle.height / 2.0 - grid_step,
-        grid_step,
-    );
-    let y_max = to_grid(
-        obstacle.center.y + obstacle.height / 2.0 + grid_step,
-        grid_step,
-    );
-    let center_x = to_grid(obstacle.center.x, grid_step);
-    let center_y = to_grid(obstacle.center.y, grid_step);
-
-    // Congestion at the long-axis ends does not block the other pad edges.
-    // The caller filters every candidate against the foreign-copper map.
-    push_unique_state(states, x_min, center_y, layer);
-    push_unique_state(states, x_max, center_y, layer);
-    push_unique_state(states, center_x, y_min, layer);
-    push_unique_state(states, center_x, y_max, layer);
+    let (sin, cos) = obstacle.ccw_rotation_degrees.to_radians().sin_cos();
+    for (x, y) in [
+        (-obstacle.width / 2.0 - grid_step, 0.0),
+        (obstacle.width / 2.0 + grid_step, 0.0),
+        (0.0, -obstacle.height / 2.0 - grid_step),
+        (0.0, obstacle.height / 2.0 + grid_step),
+    ] {
+        push_unique_state(states,
+            to_grid(obstacle.center.x + x * cos - y * sin, grid_step),
+            to_grid(obstacle.center.y + x * sin + y * cos, grid_step),
+            layer);
+    }
 }
 
 fn push_unique_state(states: &mut Vec<(i32, i32, u8)>, gx: i32, gy: i32, layer: u8) {
@@ -1187,13 +1181,24 @@ fn point_ids(point: &RoutePoint) -> Vec<&String> {
     ids
 }
 
+fn obstacle_local_position(x: f64, y: f64, obstacle: &Obstacle) -> (f64, f64) {
+    let (sin, cos) = obstacle.ccw_rotation_degrees.to_radians().sin_cos();
+    let dx = x - obstacle.center.x;
+    let dy = y - obstacle.center.y;
+    (dx * cos + dy * sin, -dx * sin + dy * cos)
+}
+
+fn obstacle_blocks_cell(obstacle: &Obstacle, gx: i32, gy: i32, step: f64, margin: f64) -> bool {
+    // Rotate the grid center into the pad frame instead of treating its
+    // axis-aligned bounding box as copper.
+    let (x, y) = obstacle_local_position(gx as f64 * step, gy as f64 * step, obstacle);
+    x.abs() < obstacle.width / 2.0 + margin - step * 1e-9
+        && y.abs() < obstacle.height / 2.0 + margin - step * 1e-9
+}
+
 fn point_inside_obstacle(point: &RoutePoint, obstacle: &Obstacle) -> bool {
-    let half_width = obstacle.width / 2.0;
-    let half_height = obstacle.height / 2.0;
-    point.x >= obstacle.center.x - half_width
-        && point.x <= obstacle.center.x + half_width
-        && point.y >= obstacle.center.y - half_height
-        && point.y <= obstacle.center.y + half_height
+    let (x, y) = obstacle_local_position(point.x, point.y, obstacle);
+    x.abs() <= obstacle.width / 2.0 + 1e-9 && y.abs() <= obstacle.height / 2.0 + 1e-9
 }
 
 fn endpoint_positions(sources: &[(i32, i32, u8)], targets: &[(i32, i32, u8)]) -> Vec<(i32, i32)> {
