@@ -20,6 +20,8 @@ export interface KiCadRoutingToolsAutorouterOptions {
   maxIterations?: number
   /** Extra search budget, earned while the search approaches its target. */
   maxIterationsCeiling?: number
+  /** Total deterministic route plans, including congestion-informed retries. */
+  maxRouteAttempts?: number
   viaCost?: number
   hWeight?: number
   turnCost?: number
@@ -163,6 +165,7 @@ function normalizeOptions(options: KiCadRoutingToolsAutorouterOptions) {
     clearance: options.clearance ?? 0.2,
     maxIterations: options.maxIterations ?? 300_000,
     maxIterationsCeiling: options.maxIterationsCeiling ?? 0,
+    maxRouteAttempts: options.maxRouteAttempts ?? 12,
     viaCost: options.viaCost ?? 50_000,
     hWeight: options.hWeight ?? 1.25,
     turnCost: options.turnCost ?? 1_000,
