@@ -22,6 +22,10 @@ export interface KiCadRoutingToolsAutorouterOptions {
   maxIterationsCeiling?: number
   /** Total deterministic route plans, including congestion-informed retries. */
   maxRouteAttempts?: number
+  /** Number of targeted rip-up retries after the fixed routing plans. */
+  maxRipUpAttempts?: number
+  /** Per-cell cost near movable foreign copper during a recovery probe. */
+  ripUpCongestionCost?: number
   viaCost?: number
   hWeight?: number
   turnCost?: number
@@ -166,6 +170,8 @@ function normalizeOptions(options: KiCadRoutingToolsAutorouterOptions) {
     maxIterations: options.maxIterations ?? 300_000,
     maxIterationsCeiling: options.maxIterationsCeiling ?? 0,
     maxRouteAttempts: options.maxRouteAttempts ?? 12,
+    maxRipUpAttempts: options.maxRipUpAttempts ?? 0,
+    ripUpCongestionCost: options.ripUpCongestionCost ?? 0,
     viaCost: options.viaCost ?? 50_000,
     hWeight: options.hWeight ?? 1.25,
     turnCost: options.turnCost ?? 1_000,
