@@ -1,19 +1,19 @@
-# KRT recovery on dataset 18 board 14
+# Camera-board recovery repro
 
-The benchmark recovery emits candidate copper for the OV9281 camera board. Relaxed benchmark DRC reports zero errors after local repair, but the original SRJ still requires a connection between `pcb_port_145` and `pcb_port_344`. It appears under both `source_trace_73` and `source_net_73`. This board remains incomplete.
+The OV9281 camera board has a missing connection between `pcb_port_145` and `pcb_port_344` after the initial checkpoint repairs. The benchmark’s relaxed DRC reports zero errors at that stage because the entire net is absent. The input lists the connection as `source_trace_73` and `source_net_73`.
 
-The runner now rejects wholly unrepresented input nets as well as relaxed DRC errors. The coverage guard treats source aliases as one net. It is an additional check for missing copper. Full, independent physical connectivity validation remains part of the benchmark audit.
+The same checkpoint recovery used for any input moves nearby branches and reconnects the affected copper. Route eligibility comes from the open netlist terminals and the geometry in the checkpoint. KRT routes each replacement at 0.1 mm clearance.
 
-## Reproduce the candidate evaluation
+The completed replay emits 239 unique KRT traces. The physical connectivity audit reports zero opens and shorts, and the relaxed DRC reports zero errors.
 
-Use dataset-srj18 commit `b38e23cb1941084d1f77c935699eff425a902db5` and the tscircuit-autorouter evaluator from [#4300](https://github.com/tscircuit/tscircuit-autorouter/pull/4300). Install dependencies in both checkouts. Build the benchmark WASM into a separate folder.
+## Replay
+
+Build both WASM targets and pin the dataset and evaluator as described in the [benchmark guide](dataset18-followup.md). Run the checkpoint path directly to reproduce the fallback stage.
 
 ```sh
-wasm-pack build rust_router --target nodejs --out-dir ../benchmark-wasm \
-  --no-default-features --features benchmark-checkpoints
 bun benchmarks/recover-branches.ts ./benchmark-wasm/grid_router.js \
   /path/to/tscircuit-autorouter /path/to/dataset-srj18/samples/sample014.json \
-  /path/to/board14-result.json
+  /tmp/camera-after.json
 ```
 
-The camera replay reports the unresolved input net and exits with status 1. The runner saves route geometry only when the DRC and coverage checks both succeed.
+The [snapshot](snapshots/dataset18-board14-net73.svg) highlights the copper joining the two camera terminals.

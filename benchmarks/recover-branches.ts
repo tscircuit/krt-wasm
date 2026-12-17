@@ -3,11 +3,14 @@ import type { SimpleRouteJson, SimplifiedPcbTrace } from "tscircuit"
 import { KiCadRoutingToolsAutorouter, type KiCadRoutingToolsAutorouterOptions } from "../src/index"
 import { expandObstacleConnectedToSameNetIds } from "../src/routing-input"
 import { findUnrepresentedNets } from "./find-unrepresented-nets"
+import { distanceToSegment, rerouteBlockedLink, type RecoveryLink } from "./reroute-blocked-link"
 
 type Point = { x: number; y: number; layer: string; pcb_port_id?: string }
 type Trace = SimplifiedPcbTrace
 type Diagnostic = { source_trace_id?: string; pcb_trace_error_id?: string; pcb_port_ids?: string[] }
-type Link = { from: Point; to: Point; name: string; score: number }
+type Link = RecoveryLink & { score: number }
+type TraceId = Trace["pcb_trace_id"]
+type NetName = string
 
 const [checkpointModule, evaluator, board, output] = process.argv.slice(2)
 if (!checkpointModule || !evaluator || !board || !output) {
@@ -17,6 +20,7 @@ if (!checkpointModule || !evaluator || !board || !output) {
 const { routeBranchCheckpoint } = await import(resolve(checkpointModule))
 const { evaluateRelaxedDrc } = await import(resolve(evaluator, "lib/testing/evaluate-relaxed-drc.ts"))
 const input: SimpleRouteJson = await Bun.file(board).json()
+const connectionsByName = new Map(input.connections.map((connection) => [connection.name, connection]))
 const normalizedInput = expandObstacleConnectedToSameNetIds(input)
 const canonicalNames = new Map(normalizedInput.connections.map(c => [c.name, c.rootConnectionName ?? c.name]))
 const canonicalName = (name: string | undefined) => name && (canonicalNames.get(name) ?? name)
@@ -46,20 +50,29 @@ let errors = evaluate(traces).errors
 console.log(`Checkpoint: ${checkpoint.routedBranches}/${checkpoint.plannedBranches} planned branches, ${errors.length} DRC errors`)
 
 let attempts = 0
+let solveLimit = Infinity
 function routeLink(
-  link: Pick<Link, "from" | "to" | "name">, retained: Trace[],
-  options: KiCadRoutingToolsAutorouterOptions, margin: number,
+  { from, to, name, width }: RecoveryLink,
+  { retained, options, margin }: {
+    retained: Trace[]
+    options: KiCadRoutingToolsAutorouterOptions
+    margin: number
+  },
 ): Trace[] {
-  const { from, to, name } = link
+  if (attempts >= solveLimit) return []
   const bounds = {
     minX: Math.max(input.bounds.minX, Math.min(from.x, to.x) - margin),
     maxX: Math.min(input.bounds.maxX, Math.max(from.x, to.x) + margin),
     minY: Math.max(input.bounds.minY, Math.min(from.y, to.y) - margin),
     maxY: Math.min(input.bounds.maxY, Math.max(from.y, to.y) + margin),
   }
+  const original = connectionsByName.get(name)
   const connection = {
-    name: `benchmark_recovery_${attempts++}`, rootConnectionName: name,
-    pointsToConnect: [from, to], width: input.minTraceWidth,
+    name: `benchmark_recovery_${attempts++}`,
+    rootConnectionName: name,
+    pointsToConnect: [from, to],
+    width: width ?? original?.width,
+    nominalTraceWidth: original?.nominalTraceWidth,
   }
   try {
     return new KiCadRoutingToolsAutorouter(
@@ -73,16 +86,9 @@ function routeLink(
 }
 
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y)
-function distanceToSegment(p: Point, a: Point, b: Point) {
-  const dx = b.x - a.x
-  const dy = b.y - a.y
-  const squaredLength = dx * dx + dy * dy
-  if (!squaredLength) return distance(p, a)
-  const fraction = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / squaredLength))
-  return Math.hypot(a.x + fraction * dx - p.x, a.y + fraction * dy - p.y)
-}
-
-function interiorPoints(a: Point, b: Point, step: number, includeEndpoints = false): Point[] {
+function interiorPoints(
+  { a, b, step, includeEndpoints = false }: { a: Point; b: Point; step: number; includeEndpoints?: boolean },
+): Point[] {
   const segments = Math.max(1, Math.ceil(distance(a, b) / step))
   const results: Point[] = []
   for (let i = includeEndpoints ? 0 : 1; i < segments + Number(includeEndpoints); i++) {
@@ -97,7 +103,7 @@ function samples(trace: Trace): Point[] {
     if (part.route_type !== "wire") return []
     const next = trace.route[i + 1]
     return next?.route_type === "wire" && next.layer === part.layer
-      ? [part, ...interiorPoints(part, next, 0.18)] : [part]
+      ? [part, ...interiorPoints({ a: part, b: next, step: 0.18 })] : [part]
   })
 }
 
@@ -111,13 +117,13 @@ function copperDistance(point: Point, trace: Trace) {
     if (part.route_type !== "wire" || part.layer !== point.layer) continue
     const next = trace.route[i + 1]
     closest = Math.min(closest, next?.route_type === "wire" && next.layer === part.layer
-      ? distanceToSegment(point, part, next) : distance(point, part))
+      ? distanceToSegment({ p: point, a: part, b: next }) : distance(point, part))
   }
   return closest
 }
 
 function openNets() {
-  const missingByNet = new Map<string, Set<string>>()
+  const missingByNet = new Map<NetName, Set<string>>()
   for (const error of errors) {
     if (!isMissingPort(error) || !error.source_trace_id || !error.pcb_port_ids) continue
     const ids = missingByNet.get(error.source_trace_id) ?? new Set<string>()
@@ -125,7 +131,7 @@ function openNets() {
     missingByNet.set(error.source_trace_id, ids)
   }
   return [...missingByNet].flatMap(([name, ids]) => {
-    const connection = input.connections.find(c => c.name === name)
+    const connection = connectionsByName.get(name)
     if (!connection) return []
     const connected = connection.pointsToConnect.filter(p => !p.pcb_port_id || !ids.has(p.pcb_port_id))
     const missing = [...ids].flatMap(id => portsById.get(id) ?? [])
@@ -144,7 +150,7 @@ function directLinks(): Link[] {
         const a = trace.route[i - 1]
         const b = trace.route[i]
         if (a.route_type === "wire" && b.route_type === "wire" && a.layer === b.layer) {
-          targets.push(...interiorPoints(a, b, 0.25, true))
+          targets.push(...interiorPoints({ a, b, step: 0.25, includeEndpoints: true }))
         }
       }
     }
@@ -189,7 +195,13 @@ function islandLinks(): Link[] {
   })
 }
 
-function addLinks(getCandidates: () => Link[]) {
+function addLinks(
+  getCandidates: () => Link[],
+  { options = localOptions, margin = 5.5 }: {
+    options?: KiCadRoutingToolsAutorouterOptions
+    margin?: number
+  } = {},
+) {
   for (let pass = 0; pass < 12 && errors.length && errors.every(isMissingPort); pass++) {
     const seen = new Set<string>()
     const links = getCandidates().sort((a, b) => a.score - b.score)
@@ -198,7 +210,7 @@ function addLinks(getCandidates: () => Link[]) {
       const key = JSON.stringify([link.name, link.from, link.to])
       if (seen.has(key)) continue
       seen.add(key)
-      const added = routeLink(link, traces, localOptions, 5.5)
+      const added = routeLink(link, { retained: traces, options, margin })
       if (!added.length) continue
       const candidate = [...traces, ...added]
       const diagnostics = evaluate(candidate).errors
@@ -230,12 +242,12 @@ function moveBlockingBranch() {
       if (start?.route_type !== "wire" || end?.route_type !== "wire" || !trace.connection_name) continue
       const retained = traces.filter(t => t !== trace)
       for (const to of targets) {
-        const added = routeLink({ name, from, to }, retained, displacementOptions, 4)
+        const added = routeLink({ name, from, to }, { retained, options: displacementOptions, margin: 4 })
         if (!added.length) continue
         const withLink = [...retained, ...added]
         const intermediate = evaluate(withLink).errors
         if (intermediate.some(e => !isMissingPort(e) || e.pcb_port_ids?.includes(from.pcb_port_id ?? ""))) continue
-        const restored = routeLink({ name: trace.connection_name, from: start, to: end }, withLink, displacementOptions, 4)
+        const restored = routeLink({ name: trace.connection_name, from: start, to: end }, { retained: withLink, options: displacementOptions, margin: 4 })
         if (!restored.length) continue
         const candidate = [...withLink, ...restored]
         const diagnostics = evaluate(candidate).errors
@@ -249,18 +261,139 @@ function moveBlockingBranch() {
   }
 }
 
+const connectionByNet = new Map<NetName, SimpleRouteJson["connections"][number]>()
+for (const connection of input.connections) {
+  const net = canonicalName(connection.name)!
+  if (connection.pointsToConnect.length >= (connectionByNet.get(net)?.pointsToConnect.length ?? 0)) {
+    connectionByNet.set(net, connection)
+  }
+}
+
+function getRecoveryLinks(unrepresented: string[]): RecoveryLink[] {
+  const absent = new Set(unrepresented.map(canonicalName))
+  const links: RecoveryLink[] = []
+  for (const name of absent) {
+    if (!name) continue
+    const connection = connectionByNet.get(name)
+    if (!connection) continue
+    const [to, ...missing] = connection.pointsToConnect
+    if (!to) continue
+    for (const from of missing.slice(0, 3)) {
+      links.push({ name: connection.name, from, to, width: connection.width })
+    }
+  }
+
+  for (const { name, missing, connected } of openNets()) {
+    const net = canonicalName(name)
+    if (!net || absent.has(net)) continue
+    const connection = connectionByNet.get(net)
+    if (!connection) continue
+    for (const from of missing.slice(0, 3)) {
+      const targets = [...connected].sort((a, b) => distance(from, a) - distance(from, b))
+      for (const to of targets.slice(0, 3)) {
+        links.push({ name: connection.name, from, to, width: connection.width })
+      }
+    }
+  }
+  return links
+}
+
+const maxRecoveryDepth = 2
+const maxRecoverySolves = 950
+const maxRecoveryCandidates = 15
+let recoveryCandidates = 0
+let recoveryStart = 0
+
+const islandRecoveryOptions = { ...localOptions, maxIterations: 250_000, viaCost: 14_000 }
+
+function getTerminal(point: Point, net: NetName): Point {
+  const connection = connectionByNet.get(net)
+  return connection?.pointsToConnect.find((terminal) =>
+    terminal.pcb_port_id && point.layer === terminal.layer &&
+    distance(point, terminal) < localOptions.gridStep * 0.8,
+  ) ?? point
+}
+
+function repairIncomplete(
+  depth: number,
+  protectedTraceIds: ReadonlySet<TraceId>,
+): boolean {
+  const unrepresented = findUnrepresentedNets(input, traces)
+  if (!errors.length && !unrepresented.length) return true
+  if (depth >= maxRecoveryDepth || !errors.every(isMissingPort)) return false
+  const baselineTraces = traces
+  const baselineErrors = errors
+  const missingNets = new Set(openNets().map(({ name }) => canonicalName(name))).size
+  const partialNet = unrepresented.length === 0
+  const recoveryOptions = {
+    ...localOptions,
+    gridStep: partialNet ? localOptions.gridStep * (2 / 3) : localOptions.gridStep,
+    maxIterations: 240_000,
+    hWeight: 1.55,
+    viaCost: partialNet ? 22_000 : 18_000,
+  }
+
+  for (const link of getRecoveryLinks(unrepresented)) {
+    const candidates = rerouteBlockedLink({
+      link,
+      traces: baselineTraces,
+      protectedTraceIds,
+      options: recoveryOptions,
+      mode: partialNet ? "local_cuts" : "whole_branches",
+    }, {
+      routeLink,
+      allowsPartialRouting: (candidate) => evaluate(candidate).errors.every(isMissingPort),
+      getNetName: canonicalName,
+      getTerminal,
+    })
+    for (const candidate of candidates) {
+      if (recoveryCandidates >= maxRecoveryCandidates) break
+      recoveryCandidates++
+      traces = candidate.traces
+      errors = evaluate(traces).errors
+      addLinks(directLinks, { options: islandRecoveryOptions, margin: 4.5 })
+      const missingAfterDirect = findUnrepresentedNets(input, traces)
+      if (!errors.length && !missingAfterDirect.length) return true
+
+      // A formerly absent net can trade a missing pad on a neighbouring net.
+      // Keep the new copper during the next bounded repair to avoid undoing it.
+      if (missingAfterDirect.length < unrepresented.length &&
+        repairIncomplete(depth + 1, new Set([...protectedTraceIds, ...candidate.addedTraceIds]))) return true
+
+      addLinks(islandLinks, { options: islandRecoveryOptions, margin: 4.5 })
+      const missingAfterIslands = findUnrepresentedNets(input, traces)
+      if (!errors.length && !missingAfterIslands.length) return true
+      const stillOpen = new Set(openNets().map(({ name }) => canonicalName(name))).size
+      if (missingAfterIslands.length === unrepresented.length && stillOpen < missingNets &&
+        repairIncomplete(depth + 1, new Set([...protectedTraceIds, ...candidate.addedTraceIds]))) return true
+
+      traces = baselineTraces
+      errors = baselineErrors
+    }
+    if (recoveryCandidates >= maxRecoveryCandidates || attempts - recoveryStart >= maxRecoverySolves) break
+  }
+  return false
+}
+
 addLinks(directLinks)
 console.log(`Pad links: ${errors.length} DRC errors remain`)
 addLinks(islandLinks)
 console.log(`Island links: ${errors.length} DRC errors remain`)
 if (errors.length && errors.every(isMissingPort)) moveBlockingBranch()
 
+recoveryStart = attempts
+solveLimit = recoveryStart + maxRecoverySolves
+if ((errors.length || findUnrepresentedNets(input, traces).length) && repairIncomplete(0, new Set())) {
+  console.log("Recovered remaining connections by displacing nearby branches")
+}
+
 const unrepresentedNets = findUnrepresentedNets(input, traces)
 const result = {
   board, kernel: (await import(resolve(checkpointModule))).upstream_version(),
   initialBranches: checkpoint.routedBranches, plannedBranches: checkpoint.plannedBranches,
   options: { checkpointOptions, maxBranchAttempts, localOptions, displacementOptions },
-  attempts, elapsedMs: performance.now() - started, drcErrors: errors, unrepresentedNets,
+  attempts, recoveryAttempts: attempts - recoveryStart, recoveryCandidates,
+  elapsedMs: performance.now() - started, drcErrors: errors, unrepresentedNets,
 }
 if (errors.length || unrepresentedNets.length) {
   console.error(JSON.stringify(result, null, 2))
