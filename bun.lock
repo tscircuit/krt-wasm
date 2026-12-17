@@ -7,9 +7,11 @@
         "@resvg/resvg-js": "^2.6.2",
         "@types/bun": "^1.2.23",
         "circuit-to-svg": "^0.0.345",
+        "graphics-debug": "0.0.89",
         "looks-same": "^9.0.1",
         "react": "^19.1.0",
         "tscircuit": "^0.0.1757",
+        "transformation-matrix": "^2.16.1",
         "typescript": "^5.8.3",
       },
       "peerDependencies": {
