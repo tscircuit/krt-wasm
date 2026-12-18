@@ -110,19 +110,22 @@ fn solve_branch(
     state: &mut RoutingState,
     layers: &[String],
     index: usize,
+    checkpoint: bool,
 ) -> Result<(), JsValue> {
-    // A movable branch must attach to its own terminals. Snapping it to an
-    // existing branch would leave it disconnected when that branch moves.
+    // Partial checkpoints may reuse live copper. The recovery pass audits
+    // actual terminal continuity after displacement before returning routes.
     state.components.clear();
     state.joins.clear();
     let mut plan = RoutePlanItem {
         connection_index: index,
         reverse_direction: false,
-        join_existing_tree: false,
+        join_existing_tree: checkpoint,
+        defer_collapsed_terminals: checkpoint,
         attraction_connection_name: None,
     };
-    if route_connection(input, options, &plan, state, layers).is_ok() {
-        return Ok(());
+    let first = route_connection(input, options, &plan, state, layers);
+    if first.is_ok() || checkpoint {
+        return first;
     }
     // Search heuristics and pad escape can make one direction converge sooner.
     plan.reverse_direction = true;
@@ -221,8 +224,8 @@ fn restore_connection_names(
     }
 }
 
-#[cfg_attr(feature = "benchmark-checkpoints", derive(Serialize))]
-#[cfg_attr(feature = "benchmark-checkpoints", serde(rename_all = "camelCase"))]
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
 pub(super) struct BranchCheckpoint {
     planned_branches: usize,
     routed_branches: usize,
@@ -245,7 +248,6 @@ pub(super) fn route_complete(
     }
 }
 
-#[cfg(feature = "benchmark-checkpoints")]
 pub(super) fn route_branch_checkpoint(
     input: &SimpleRouteJson,
     options: &WasmRouterOptions,
@@ -302,7 +304,7 @@ fn route_branches(
     let mut best = 0;
     let mut best_traces = Vec::new();
     while let Some(index) = queue.pop_front() {
-        if solved[index] {
+        if solved[index] && !keep_partial_routes {
             continue;
         }
         visits[index] += 1;
@@ -313,11 +315,12 @@ fn route_branches(
             }
             state.trial_costs = Some(costs);
         }
-        let routed = solve_branch(&split, options, &mut state, &layer_names, index);
+        let routed = solve_branch(&split, options, &mut state, &layer_names, index, keep_partial_routes);
         state.trial_costs = None;
         if routed.is_ok() {
-            solved[index] = true;
-            completed += 1;
+            if !std::mem::replace(&mut solved[index], true) {
+                completed += 1;
+            }
             if completed == branches.len() {
                 break;
             }
@@ -330,6 +333,9 @@ fn route_branches(
             continue;
         }
         if failures >= max_attempts {
+            if keep_partial_routes {
+                break;
+            }
             continue;
         }
         failures += 1;
@@ -344,9 +350,9 @@ fn route_branches(
             joins: Vec::new(),
             traces: Vec::new(),
         };
-        if solve_branch(&split, options, &mut trial, &layer_names, index).is_err() {
+        if solve_branch(&split, options, &mut trial, &layer_names, index, keep_partial_routes).is_err() {
             trial.trial_costs = None;
-            if solve_branch(&split, options, &mut trial, &layer_names, index).is_err() {
+            if solve_branch(&split, options, &mut trial, &layer_names, index, keep_partial_routes).is_err() {
                 deferred.push(index);
                 continue;
             }

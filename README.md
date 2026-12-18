@@ -60,6 +60,12 @@ branches. Routing keeps the requested clearance, trace widths and retained
 copper. Buses keep their ordered planning. If the retry limit is reached with
 open branches, the autorouter reports a failure.
 
+For boards without buses, the default solver can finish a partial branch
+layout by joining separate copper islands and moving nearby generated
+traces. It validates clearance and all required connections before
+returning the repaired layout. Routing phases with explicit retry budgets
+continue to use those budgets.
+
 KRT uses the board's `defaultObstacleMargin` when supplied. A higher
 `clearance` option can make the rule stricter. The fallback is 0.20 mm when
 neither setting is supplied.

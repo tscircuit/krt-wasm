@@ -257,6 +257,7 @@ struct RoutePlanItem {
     connection_index: usize,
     reverse_direction: bool,
     join_existing_tree: bool,
+    defer_collapsed_terminals: bool,
     attraction_connection_name: Option<String>,
 }
 
@@ -301,13 +302,18 @@ pub fn route_simple_route_json(input: JsValue, options: JsValue) -> Result<JsVal
         .map_err(|error| JsValue::from_str(&format!("Could not serialize routes: {error}")))
 }
 
-#[cfg(feature = "benchmark-checkpoints")]
-#[wasm_bindgen(js_name = routeBranchCheckpoint)]
-pub fn route_branch_checkpoint(input: JsValue, options: JsValue, max_attempts: usize) -> Result<JsValue, JsValue> {
+#[wasm_bindgen(js_name = routeRepairCheckpoint)]
+pub fn route_repair_checkpoint(input: JsValue, options: JsValue, max_attempts: usize) -> Result<JsValue, JsValue> {
     let (input, options) = parse_router_arguments(input, options)?;
     let checkpoint = branch_recovery::route_branch_checkpoint(&input, &options, max_attempts)?;
     serde_wasm_bindgen::to_value(&checkpoint)
         .map_err(|error| JsValue::from_str(&format!("Could not serialize branch checkpoint: {error}")))
+}
+
+#[cfg(feature = "benchmark-checkpoints")]
+#[wasm_bindgen(js_name = routeBranchCheckpoint)]
+pub fn route_branch_checkpoint(input: JsValue, options: JsValue, max_attempts: usize) -> Result<JsValue, JsValue> {
+    route_repair_checkpoint(input, options, max_attempts)
 }
 
 fn parse_router_arguments(input: JsValue, options: JsValue) -> Result<(SimpleRouteJson, WasmRouterOptions), JsValue> {
@@ -728,6 +734,9 @@ fn route_connection(
                 terminals_share_pad(input, start, end, layer as usize, layer_count, &connection_ids)
             });
             if !share_copper {
+                if route_plan_item.defer_collapsed_terminals {
+                    continue;
+                }
                 return Err(JsValue::from_str(&format!(
                     "KRT GridRouter resolved distinct terminals to one grid cell for connection {} segment {segment_index}",
                     connection.name
@@ -894,6 +903,7 @@ fn build_route_plan(
                 connection_index,
                 reverse_direction,
                 join_existing_tree: true,
+                defer_collapsed_terminals: false,
                 attraction_connection_name: attraction_connection_index
                     .map(|index| input.connections[*index].name.clone()),
             });
@@ -920,6 +930,7 @@ fn build_route_plan(
             connection_index,
             reverse_direction: false,
             join_existing_tree: true,
+            defer_collapsed_terminals: false,
             attraction_connection_name: None,
         })
         .collect::<Vec<_>>();
