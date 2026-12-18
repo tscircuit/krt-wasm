@@ -3,7 +3,6 @@ use crate::router::{GridRouter, TrackMarginArg};
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 
-#[cfg(feature = "benchmark-checkpoints")]
 mod branch_recovery;
 mod rip_up;
 use wasm_bindgen::prelude::*;
@@ -128,8 +127,7 @@ struct PreloadedTrace {
     route: Vec<RouteSegment>,
 }
 
-#[derive(Debug, Serialize)]
-#[cfg_attr(feature = "benchmark-checkpoints", derive(Clone))]
+#[derive(Clone, Debug, Serialize)]
 struct SimplifiedPcbTrace {
     #[serde(rename = "type")]
     trace_type: &'static str,
@@ -157,7 +155,7 @@ enum RouteSegment {
     },
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct WasmRouterOptions {
     #[serde(default = "default_grid_step")]
@@ -172,6 +170,8 @@ struct WasmRouterOptions {
     max_route_attempts: usize,
     #[serde(default)]
     max_rip_up_attempts: usize,
+    #[serde(default)]
+    adaptive_routing: bool,
     #[serde(default)]
     rip_up_congestion_cost: i32,
     #[serde(default = "default_via_cost")]
@@ -203,6 +203,7 @@ impl Default for WasmRouterOptions {
             max_iterations_ceiling: 0,
             max_route_attempts: default_max_route_attempts(),
             max_rip_up_attempts: 0,
+            adaptive_routing: false,
             rip_up_congestion_cost: 0,
             via_cost: default_via_cost(),
             h_weight: default_h_weight(),
@@ -255,6 +256,8 @@ fn default_bus_attraction_bonus() -> i32 {
 struct RoutePlanItem {
     connection_index: usize,
     reverse_direction: bool,
+    join_existing_tree: bool,
+    defer_collapsed_terminals: bool,
     attraction_connection_name: Option<String>,
 }
 
@@ -299,13 +302,18 @@ pub fn route_simple_route_json(input: JsValue, options: JsValue) -> Result<JsVal
         .map_err(|error| JsValue::from_str(&format!("Could not serialize routes: {error}")))
 }
 
-#[cfg(feature = "benchmark-checkpoints")]
-#[wasm_bindgen(js_name = routeBranchCheckpoint)]
-pub fn route_branch_checkpoint(input: JsValue, options: JsValue, max_attempts: usize) -> Result<JsValue, JsValue> {
+#[wasm_bindgen(js_name = routeRepairCheckpoint)]
+pub fn route_repair_checkpoint(input: JsValue, options: JsValue, max_attempts: usize) -> Result<JsValue, JsValue> {
     let (input, options) = parse_router_arguments(input, options)?;
     let checkpoint = branch_recovery::route_branch_checkpoint(&input, &options, max_attempts)?;
     serde_wasm_bindgen::to_value(&checkpoint)
         .map_err(|error| JsValue::from_str(&format!("Could not serialize branch checkpoint: {error}")))
+}
+
+#[cfg(feature = "benchmark-checkpoints")]
+#[wasm_bindgen(js_name = routeBranchCheckpoint)]
+pub fn route_branch_checkpoint(input: JsValue, options: JsValue, max_attempts: usize) -> Result<JsValue, JsValue> {
+    route_repair_checkpoint(input, options, max_attempts)
 }
 
 fn parse_router_arguments(input: JsValue, options: JsValue) -> Result<(SimpleRouteJson, WasmRouterOptions), JsValue> {
@@ -318,8 +326,11 @@ fn parse_router_arguments(input: JsValue, options: JsValue) -> Result<(SimpleRou
             .map_err(|error| JsValue::from_str(&format!("Invalid router options: {error}")))?
     };
 
-    if options.grid_step <= 0.0 {
-        return Err(JsValue::from_str("gridStep must be greater than zero"));
+    if !options.grid_step.is_finite() || options.grid_step <= 0.0 {
+        return Err(JsValue::from_str("gridStep must be finite and greater than zero"));
+    }
+    if !options.clearance.is_finite() || options.clearance < 0.0 {
+        return Err(JsValue::from_str("clearance must be finite and nonnegative"));
     }
 
     Ok((input, options))
@@ -329,6 +340,120 @@ fn route_simple_route_json_inner(
     input: &SimpleRouteJson,
     options: &WasmRouterOptions,
 ) -> Result<Vec<SimplifiedPcbTrace>, JsValue> {
+    let initial_error = match route_on_grid(input, options) {
+        Ok(traces) => return Ok(traces),
+        Err(failure) if !options.adaptive_routing || !failure.retryable => return Err(failure.error),
+        Err(failure) => failure.error,
+    };
+
+    const MIN_RETRY_GRID_STEP: f64 = 0.025;
+    const MAX_GRID_RETRY_PLANS: usize = 4;
+    const MAX_GRID_RIP_UP_ATTEMPTS: usize = 16;
+    const MAX_CONGESTION_RETRIES: usize = 100;
+    const MAX_BRANCH_RECOVERIES: usize = 420;
+    let mut fallback = options.clone();
+    let mut branch_options = options.clone();
+    let mut errors = vec![initial_error.as_string().unwrap_or_default()];
+    let finer_grid = options.grid_step / 2.0;
+
+    // trackMargin is specified in cells. Keep its physical size by keeping
+    // the original grid whenever that option contributes clearance.
+    if finer_grid >= MIN_RETRY_GRID_STEP && options.track_margin <= 0 {
+        fallback.grid_step = finer_grid;
+        fallback.max_route_attempts = options.max_route_attempts.min(MAX_GRID_RETRY_PLANS);
+        fallback.max_rip_up_attempts = MAX_GRID_RIP_UP_ATTEMPTS;
+        if fallback.rip_up_congestion_cost == 0 {
+            fallback.rip_up_congestion_cost = 4 * default_turn_cost();
+        }
+        match route_on_grid(input, &fallback) {
+            Ok(traces) => return Ok(traces),
+            Err(failure) => errors.push(failure.error.as_string().unwrap_or_default()),
+        }
+        branch_options = fallback.clone();
+
+        if input.buses.is_empty() {
+            // Most paths can use the starting grid or the finer grid. For a
+            // crowded board, try a middle resolution with fewer search states.
+            let middle_grid = default_middle_grid_step(options.grid_step);
+            let mut layered = fallback.clone();
+            layered.grid_step = middle_grid;
+            layered.max_route_attempts = options.max_route_attempts;
+            layered.max_rip_up_attempts = 0;
+            layered.max_iterations = recovery_iterations(options, 3, 900_000);
+            if layered.layer_direction_preferences.is_none() {
+                let layer_count = input.layer_count.unwrap_or(2).max(1);
+                layered.layer_direction_preferences = Some((0..layer_count).map(|layer| (layer % 2) as u8).collect());
+                layered.direction_preference_cost = layered.direction_preference_cost.max(1_300);
+            }
+            if options.via_cost == default_via_cost() {
+                layered.via_cost = 15_000;
+            }
+            match route_on_grid(input, &layered) {
+                Ok(traces) => return Ok(traces),
+                Err(failure) => errors.push(failure.error.as_string().unwrap_or_default()),
+            }
+
+            let mut congestion = options.clone();
+            congestion.grid_step = middle_grid;
+            congestion.max_route_attempts = 1;
+            congestion.max_rip_up_attempts = MAX_CONGESTION_RETRIES;
+            congestion.max_iterations = recovery_iterations(options, 5, 1_300_000);
+            if congestion.rip_up_congestion_cost == 0 {
+                congestion.rip_up_congestion_cost = 7_000;
+            }
+            if options.via_cost == default_via_cost() {
+                congestion.via_cost = 18_000;
+            }
+            match route_on_grid(input, &congestion) {
+                Ok(traces) => return Ok(traces),
+                Err(failure) => errors.push(failure.error.as_string().unwrap_or_default()),
+            }
+
+            branch_options.grid_step = middle_grid;
+            branch_options.max_iterations = recovery_iterations(options, 2, 500_000);
+            if options.via_cost == default_via_cost() {
+                branch_options.via_cost = 24_000;
+            }
+            if options.h_weight == default_h_weight() {
+                branch_options.h_weight = 1.8;
+            }
+        }
+    }
+
+    // Branch recovery can reorder individual nets. Keep bus routing on the
+    // ordered route planner so its lane constraints are preserved.
+    if input.buses.is_empty() {
+        match branch_recovery::route_complete(input, &branch_options, MAX_BRANCH_RECOVERIES) {
+            Ok(traces) => return Ok(traces),
+            Err(error) => errors.push(error.as_string().unwrap_or_default()),
+        }
+    }
+
+    Err(JsValue::from_str(&errors.join("; ")))
+}
+
+fn default_middle_grid_step(starting_grid: f64) -> f64 {
+    (starting_grid / WasmRouterOptions::default().grid_step) * 0.075
+}
+
+fn recovery_iterations(options: &WasmRouterOptions, factor: u32, default_cap: u32) -> u32 {
+    let cap = if options.max_iterations_ceiling > 0 {
+        options.max_iterations_ceiling
+    } else {
+        default_cap
+    };
+    options.max_iterations.saturating_mul(factor).min(cap.max(options.max_iterations))
+}
+
+struct RoutePlanFailure {
+    error: JsValue,
+    retryable: bool,
+}
+
+fn route_on_grid(
+    input: &SimpleRouteJson,
+    options: &WasmRouterOptions,
+) -> Result<Vec<SimplifiedPcbTrace>, RoutePlanFailure> {
     let mut attempt_errors = Vec::new();
     let strategies = [
         RoutePlanStrategy {
@@ -356,9 +481,11 @@ fn route_simple_route_json_inner(
         match route_connections_with_order(input, options, strategy, attempt_priorities, &mut failed_connection) {
             Ok(traces) => return Ok(traces),
             Err(error) => {
+                let Some(index) = failed_connection else {
+                    return Err(RoutePlanFailure { error, retryable: false });
+                };
                 attempt_errors.push(format!("attempt {} {strategy:?}: {}", attempt+1,
                     error.as_string().unwrap_or_else(|| "unknown routing error".to_string())));
-                let Some(index) = failed_connection else { break; };
                 let connection = &input.connections[index];
                 let root = connection.root_connection_name.as_ref().unwrap_or(&connection.name).clone();
                 if attempt < strategies.len() {
@@ -378,10 +505,14 @@ fn route_simple_route_json_inner(
         }
     }
 
-    Err(JsValue::from_str(&format!(
-        "KRT GridRouter exhausted route-plan retries: {}",
-        attempt_errors.join("; ")
-    )))
+    Err(RoutePlanFailure {
+        error: JsValue::from_str(&format!(
+            "KRT GridRouter exhausted route-plan retries on a {} mm grid: {}",
+            options.grid_step,
+            attempt_errors.join("; ")
+        )),
+        retryable: true,
+    })
 }
 
 fn route_connections_with_order(
@@ -502,10 +633,14 @@ fn route_connection(
         if start_root == end_root {
             continue;
         }
-        let mut sources = connected_terminal_states(state, &start_root);
+        let mut sources = if route_plan_item.join_existing_tree {
+            connected_terminal_states(state, &start_root)
+        } else {
+            Vec::new()
+        };
         // An explicit source trace can require its named pad as the physical
         // endpoint. Only a net-level connection may join another tree there.
-        let mut targets = if connection.source_trace_id.is_none() {
+        let mut targets = if route_plan_item.join_existing_tree && connection.source_trace_id.is_none() {
             connected_terminal_states(state, &end_root)
         } else {
             Vec::new()
@@ -593,6 +728,21 @@ fn route_connection(
             (!joins_existing_target).then_some(end),
             options.grid_step,
         );
+        if path.len() < 2 && !joins_existing_copper && !joins_existing_target
+            && (start.x, start.y, &start.layer) != (end.x, end.y, &end.layer) {
+            let share_copper = path.first().is_some_and(|&(_, _, layer)| {
+                terminals_share_pad(input, start, end, layer as usize, layer_count, &connection_ids)
+            });
+            if !share_copper {
+                if route_plan_item.defer_collapsed_terminals {
+                    continue;
+                }
+                return Err(JsValue::from_str(&format!(
+                    "KRT GridRouter resolved distinct terminals to one grid cell for connection {} segment {segment_index}",
+                    connection.name
+                )));
+            }
+        }
         state.components.insert(end_root, start_root);
         state.joins.push((connection_index, start_key.clone(), end_key));
         if path.len() < 2 {
@@ -752,6 +902,8 @@ fn build_route_plan(
             bus_route_plan.push(RoutePlanItem {
                 connection_index,
                 reverse_direction,
+                join_existing_tree: true,
+                defer_collapsed_terminals: false,
                 attraction_connection_name: attraction_connection_index
                     .map(|index| input.connections[*index].name.clone()),
             });
@@ -777,6 +929,8 @@ fn build_route_plan(
         .map(|connection_index| RoutePlanItem {
             connection_index,
             reverse_direction: false,
+            join_existing_tree: true,
+            defer_collapsed_terminals: false,
             attraction_connection_name: None,
         })
         .collect::<Vec<_>>();
@@ -1546,7 +1700,7 @@ fn grid_path_to_route(
         width,
     });
 
-    for pair in path.windows(2) {
+    for (index, pair) in path.windows(2).enumerate() {
         let (prev_x, prev_y, prev_layer) = pair[0];
         let (x, y, layer) = pair[1];
 
@@ -1568,6 +1722,16 @@ fn grid_path_to_route(
             continue;
         }
 
+        if let Some(&(next_x, next_y, next_layer)) = path.get(index + 2) {
+            let (dx, dy) = (i64::from(x) - i64::from(prev_x), i64::from(y) - i64::from(prev_y));
+            let (next_dx, next_dy) = (i64::from(next_x) - i64::from(x), i64::from(next_y) - i64::from(y));
+            // A pad escape can share the next step's octant at a different
+            // angle. Removing that bend would move the emitted copper.
+            if layer == next_layer && dx * next_dy == dy * next_dx && dx * next_dx + dy * next_dy > 0 {
+                continue;
+            }
+        }
+
         route.push(RouteSegment::Wire {
             x: from_grid(x, grid_step),
             y: from_grid(y, grid_step),
@@ -1576,60 +1740,7 @@ fn grid_path_to_route(
         });
     }
 
-    compact_route(route)
-}
-
-fn compact_route(route: Vec<RouteSegment>) -> Vec<RouteSegment> {
-    let mut compacted: Vec<RouteSegment> = Vec::new();
-
-    for segment in route {
-        if should_replace_last_wire(&compacted, &segment) {
-            compacted.pop();
-        }
-        compacted.push(segment);
-    }
-
-    compacted
-}
-
-fn should_replace_last_wire(route: &[RouteSegment], next: &RouteSegment) -> bool {
-    let RouteSegment::Wire {
-        x: next_x,
-        y: next_y,
-        layer: next_layer,
-        ..
-    } = next
-    else {
-        return false;
-    };
-    let Some(RouteSegment::Wire {
-        x: prev_x,
-        y: prev_y,
-        layer: prev_layer,
-        ..
-    }) = route.last()
-    else {
-        return false;
-    };
-    let Some(RouteSegment::Wire {
-        x: before_x,
-        y: before_y,
-        layer: before_layer,
-        ..
-    }) = route.iter().rev().nth(1)
-    else {
-        return false;
-    };
-
-    if prev_layer != next_layer || before_layer != next_layer {
-        return false;
-    }
-
-    let dx1 = sign(prev_x - before_x);
-    let dy1 = sign(prev_y - before_y);
-    let dx2 = sign(next_x - prev_x);
-    let dy2 = sign(next_y - prev_y);
-    dx1 == dx2 && dy1 == dy2
+    route
 }
 
 fn get_trace_width(input: &SimpleRouteJson, connection: &SimpleRouteConnection) -> f64 {
@@ -1754,12 +1865,35 @@ fn from_grid(value: i32, grid_step: f64) -> f64 {
     (scaled * 1_000_000.0).round() / 1_000_000.0
 }
 
-fn sign(value: f64) -> i32 {
-    if value > 0.0 {
-        1
-    } else if value < 0.0 {
-        -1
-    } else {
-        0
+fn terminals_share_pad(
+    input: &SimpleRouteJson,
+    start: &RoutePoint,
+    end: &RoutePoint,
+    layer: usize,
+    layer_count: usize,
+    connection_ids: &[String],
+) -> bool {
+    input.obstacles.iter().any(|pad| {
+        pad.connected_to.iter().any(|id| connection_ids.contains(id))
+            && obstacle_layers(pad, layer_count).contains(&layer)
+            && point_inside_obstacle(start, pad)
+            && point_inside_obstacle(end, pad)
+    })
+}
+
+
+#[cfg(test)]
+mod route_geometry_tests {
+    use super::*;
+
+    #[test]
+    fn compaction_preserves_a_pad_escape_at_a_different_angle() {
+        let path = [(0, 0, 0), (2, 1, 0), (3, 2, 0), (4, 3, 0)];
+        let route = grid_path_to_route(&path, 0.1, 0.1, &["top".to_owned()]);
+        let points: Vec<_> = route.iter().filter_map(|segment| match segment {
+            RouteSegment::Wire { x, y, .. } => Some((*x, *y)),
+            _ => None,
+        }).collect();
+        assert_eq!(points, [(0.0, 0.0), (0.2, 0.1), (0.4, 0.3)]);
     }
 }

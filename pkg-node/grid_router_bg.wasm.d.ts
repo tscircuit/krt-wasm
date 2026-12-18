@@ -1,6 +1,7 @@
 /* tslint:disable */
 /* eslint-disable */
 export const memory: WebAssembly.Memory;
+export const routeRepairCheckpoint: (a: any, b: any, c: number) => [number, number, number];
 export const routeSimpleRouteJson: (a: any, b: any) => [number, number, number];
 export const upstream_version: () => [number, number];
 export const __wbindgen_malloc: (a: number, b: number) => number;

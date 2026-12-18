@@ -110,21 +110,26 @@ fn solve_branch(
     state: &mut RoutingState,
     layers: &[String],
     index: usize,
+    checkpoint: bool,
 ) -> Result<(), JsValue> {
-    // Rebuild connectivity from the remaining live copper after a rip-up.
+    // Partial checkpoints may reuse live copper. The recovery pass audits
+    // actual terminal continuity after displacement before returning routes.
     state.components.clear();
     state.joins.clear();
-    route_connection(
-        input,
-        options,
-        &RoutePlanItem {
-            connection_index: index,
-            reverse_direction: false,
-            attraction_connection_name: None,
-        },
-        state,
-        layers,
-    )
+    let mut plan = RoutePlanItem {
+        connection_index: index,
+        reverse_direction: false,
+        join_existing_tree: checkpoint,
+        defer_collapsed_terminals: checkpoint,
+        attraction_connection_name: None,
+    };
+    let first = route_connection(input, options, &plan, state, layers);
+    if first.is_ok() || checkpoint {
+        return first;
+    }
+    // Search heuristics and pad escape can make one direction converge sooner.
+    plan.reverse_direction = true;
+    route_connection(input, options, &plan, state, layers)
 }
 
 fn prune_selected(input: &SimpleRouteJson, state: &mut RoutingState, blockers: &HashSet<usize>) {
@@ -227,10 +232,35 @@ pub(super) struct BranchCheckpoint {
     traces: Vec<SimplifiedPcbTrace>,
 }
 
+pub(super) fn route_complete(
+    input: &SimpleRouteJson,
+    options: &WasmRouterOptions,
+    max_attempts: usize,
+) -> Result<Vec<SimplifiedPcbTrace>, JsValue> {
+    let result = route_branches(input, options, max_attempts, false)?;
+    if result.routed_branches == result.planned_branches {
+        Ok(result.traces)
+    } else {
+        Err(JsValue::from_str(&format!(
+            "Branch recovery reached {}/{} branches within {max_attempts} retries",
+            result.routed_branches, result.planned_branches
+        )))
+    }
+}
+
 pub(super) fn route_branch_checkpoint(
     input: &SimpleRouteJson,
     options: &WasmRouterOptions,
     max_attempts: usize,
+) -> Result<BranchCheckpoint, JsValue> {
+    route_branches(input, options, max_attempts, true)
+}
+
+fn route_branches(
+    input: &SimpleRouteJson,
+    options: &WasmRouterOptions,
+    max_attempts: usize,
+    keep_partial_routes: bool,
 ) -> Result<BranchCheckpoint, JsValue> {
     if !input.buses.is_empty() {
         return Err(JsValue::from_str(
@@ -270,9 +300,13 @@ pub(super) fn route_branch_checkpoint(
     let mut visits = vec![0usize; branches.len()];
     let mut solved = vec![false; branches.len()];
     let mut failures = 0;
+    let mut completed = 0;
     let mut best = 0;
     let mut best_traces = Vec::new();
     while let Some(index) = queue.pop_front() {
+        if solved[index] && !keep_partial_routes {
+            continue;
+        }
         visits[index] += 1;
         if visits[index] > 1 && !history.is_empty() {
             let mut costs = GridObstacleMap::new(layers);
@@ -281,21 +315,30 @@ pub(super) fn route_branch_checkpoint(
             }
             state.trial_costs = Some(costs);
         }
-        let routed = solve_branch(&split, options, &mut state, &layer_names, index);
+        let routed = solve_branch(&split, options, &mut state, &layer_names, index, keep_partial_routes);
         state.trial_costs = None;
         if routed.is_ok() {
-            solved[index] = true;
-            let completed = solved.iter().filter(|&&s| s).count();
+            if !std::mem::replace(&mut solved[index], true) {
+                completed += 1;
+            }
+            if completed == branches.len() {
+                break;
+            }
             if completed > best {
                 best = completed;
-                best_traces.clone_from(&state.traces);
+                if keep_partial_routes {
+                    best_traces.clone_from(&state.traces);
+                }
+            }
+            continue;
+        }
+        if failures >= max_attempts {
+            if keep_partial_routes {
+                break;
             }
             continue;
         }
         failures += 1;
-        if failures > max_attempts {
-            break;
-        }
 
         let mut trial = RoutingState {
             trial_costs: Some(congestion_map(
@@ -307,9 +350,9 @@ pub(super) fn route_branch_checkpoint(
             joins: Vec::new(),
             traces: Vec::new(),
         };
-        if solve_branch(&split, options, &mut trial, &layer_names, index).is_err() {
+        if solve_branch(&split, options, &mut trial, &layer_names, index, keep_partial_routes).is_err() {
             trial.trial_costs = None;
-            if solve_branch(&split, options, &mut trial, &layer_names, index).is_err() {
+            if solve_branch(&split, options, &mut trial, &layer_names, index, keep_partial_routes).is_err() {
                 deferred.push(index);
                 continue;
             }
@@ -357,18 +400,25 @@ pub(super) fn route_branch_checkpoint(
         let mut displaced: Vec<_> = blockers.into_iter().collect();
         displaced.sort_unstable();
         for &blocked in &displaced {
-            solved[blocked] = false;
+            if std::mem::replace(&mut solved[blocked], false) {
+                completed -= 1;
+            }
         }
         // Route the blocked branch next, then restore displaced branches.
         queue.push_front(index);
         queue.extend(displaced);
         queue.extend(deferred.drain(..));
     }
-    restore_connection_names(input, &split, &branches, &mut best_traces);
+    let (routed_branches, mut traces) = if completed == branches.len() {
+        (completed, state.traces)
+    } else {
+        (best, best_traces)
+    };
+    restore_connection_names(input, &split, &branches, &mut traces);
     Ok(BranchCheckpoint {
         planned_branches: branches.len(),
-        routed_branches: best,
-        traces: best_traces,
+        routed_branches,
+        traces,
     })
 }
 
@@ -420,5 +470,45 @@ mod tests {
             .map(|branch| (branch.original, branch.start, branch.end))
             .collect();
         assert_eq!(edges, [(1, 0, 1), (0, 1, 2)]);
+    }
+
+    #[test]
+    fn a_movable_branch_attaches_to_its_own_terminals() {
+        let point = |x: f64| RoutePoint {
+            x,
+            y: 0.0,
+            layer: Some("top".to_owned()),
+            point_id: None,
+            pcb_port_id: None,
+        };
+        let connection = |name: &str, end: f64| SimpleRouteConnection {
+            name: name.to_owned(),
+            root_connection_name: Some("net".to_owned()),
+            source_trace_id: None,
+            points_to_connect: vec![point(0.0), point(end)],
+            width: None,
+            nominal_trace_width: None,
+        };
+        let input = SimpleRouteJson {
+            layer_count: Some(1),
+            obstacles: Vec::new(),
+            connections: vec![connection("short", 1.0), connection("long", 2.0)],
+            traces: None,
+            buses: Vec::new(),
+            bounds: Bounds {
+                min_x: -1.0,
+                max_x: 3.0,
+                min_y: -1.0,
+                max_y: 1.0,
+            },
+            min_trace_width: None,
+            nominal_trace_width: None,
+            min_via_pad_diameter: None,
+            legacy_min_via_pad_diameter: None,
+        };
+        let traces = route_complete(&input, &WasmRouterOptions::default(), 2).unwrap();
+        let route = &traces.iter().find(|trace| trace.connection_name == "long").unwrap().route;
+        assert!(matches!(route.first(), Some(RouteSegment::Wire { x, .. }) if *x == 0.0));
+        assert!(matches!(route.last(), Some(RouteSegment::Wire { x, .. }) if *x == 2.0));
     }
 }
