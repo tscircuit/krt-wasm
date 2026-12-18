@@ -24,6 +24,8 @@ export interface KiCadRoutingToolsAutorouterOptions {
   maxRouteAttempts?: number
   /** Number of targeted rip-up retries after the fixed routing plans. */
   maxRipUpAttempts?: number
+  /** Allow a finer grid and bounded branch recovery when the initial plans fail. */
+  adaptiveRouting?: boolean
   /** Per-cell cost near movable foreign copper during a recovery probe. */
   ripUpCongestionCost?: number
   viaCost?: number
@@ -171,6 +173,8 @@ function normalizeOptions(options: KiCadRoutingToolsAutorouterOptions) {
     maxIterationsCeiling: options.maxIterationsCeiling ?? 0,
     maxRouteAttempts: options.maxRouteAttempts ?? 12,
     maxRipUpAttempts: options.maxRipUpAttempts ?? 0,
+    adaptiveRouting: options.adaptiveRouting ??
+      (options.maxRouteAttempts === undefined && options.maxRipUpAttempts === undefined),
     ripUpCongestionCost: options.ripUpCongestionCost ?? 0,
     viaCost: options.viaCost ?? 50_000,
     hWeight: options.hWeight ?? 1.25,

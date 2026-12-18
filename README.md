@@ -23,13 +23,7 @@ export default () => (
     height="22mm"
     layers={4}
     autorouter={{
-      algorithmFn: createKiCadRoutingToolsAutorouter({
-        gridStep: 0.1,
-        clearance: 0.2,
-        maxIterations: 300_000,
-        busAttractionRadius: 1,
-        busAttractionBonus: 5_000,
-      }),
+      algorithmFn: createKiCadRoutingToolsAutorouter(),
     }}
   >
     {/* components and traces */}
@@ -44,7 +38,7 @@ while the search makes progress toward its target. The default ceiling is zero
 the connection, segment, and iteration count; it does not prove the route is
 impossible. An exhausted search is reported separately.
 
-`maxRouteAttempts` bounds whole-board route plans (default 12). The first four
+`maxRouteAttempts` bounds whole-board route plans on the starting grid (default 12). The first four
 retain the existing fixed orderings. Additional attempts prioritize nets that
 were blocked, building their larger connected branches before their aliases.
 Each attempt starts from the original input and retained traces; failed or
@@ -58,6 +52,17 @@ Retained input copper stays fixed. The default is zero, and the router only
 returns success after every net has been routed. `ripUpCongestionCost` (default
 zero) adds a per-cell cost near movable copper during the trial search. A
 positive value favors routes that need fewer existing traces moved.
+
+When the starting grid runs out of route plans, KRT can retry on a finer
+grid. For independent nets it can also rip up generated copper and restore
+the displaced branches. It uses the same clearance, trace widths and
+per-segment search budget. Retained copper stays fixed. Buses keep their
+ordered planning. If the retry limit is reached with open branches, the
+autorouter reports a failure.
+
+Specifying `maxRouteAttempts` or `maxRipUpAttempts` selects the explicit routing
+budget. Set `adaptiveRouting: false` to pin the starting grid, or
+`adaptiveRouting: true` to allow the fallback with custom budgets.
 
 ## Build
 
