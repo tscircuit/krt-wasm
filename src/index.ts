@@ -124,7 +124,7 @@ export class KiCadRoutingToolsAutorouter implements GenericLocalAutorouter {
         // WASM defaults a missing buses field but rejects an explicit undefined.
         buses: this.input.buses ?? [],
       },
-      normalizeOptions(this.options),
+      normalizeOptions(this.options, this.input.defaultObstacleMargin),
     ) as SimplifiedPcbTrace[]
     return this.cachedTraces
   }
@@ -165,10 +165,14 @@ export function createKiCadRoutingToolsAutorouter(
   }
 }
 
-function normalizeOptions(options: KiCadRoutingToolsAutorouterOptions) {
+function normalizeOptions(
+  options: KiCadRoutingToolsAutorouterOptions,
+  boardClearance?: number,
+) {
+  const clearance = options.clearance ?? boardClearance ?? 0.2
   return {
     gridStep: options.gridStep ?? 0.1,
-    clearance: options.clearance ?? 0.2,
+    clearance: Math.max(clearance, boardClearance ?? clearance),
     maxIterations: options.maxIterations ?? 300_000,
     maxIterationsCeiling: options.maxIterationsCeiling ?? 0,
     maxRouteAttempts: options.maxRouteAttempts ?? 12,

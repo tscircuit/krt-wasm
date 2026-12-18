@@ -61,3 +61,24 @@ test("two distinct terminals require copper even if they round to the same cell"
     { route_type: "wire", ...point(0.05, 0), width: 0.04 },
   ])
 })
+
+test("terminals on shared pad copper need no extra wire", async () => {
+  const router = await createKiCadRoutingToolsAutorouter({ adaptiveRouting: false })({
+    layerCount: 1,
+    minTraceWidth: 0.1,
+    bounds: { minX: -1, maxX: 1, minY: -1, maxY: 1 },
+    obstacles: [{ type: "rect", center: { x: 0, y: 0 }, width: 0.3, height: 0.2, layers: ["top"], connectedTo: ["signal"] }],
+    connections: [{ name: "signal", pointsToConnect: [point(0.01, 0), point(0.04, 0)] }],
+  })
+  expect(await router.solve()).toEqual([])
+})
+
+test("the routing preset uses the board's clearance without overriding a stricter rule", async () => {
+  const fixedGrid = createKiCadRoutingToolsAutorouter({ adaptiveRouting: false })
+  const declared = await fixedGrid({ ...adaptiveGridChannel, defaultObstacleMargin: 0.1 })
+  expect(await declared.solve()).toHaveLength(1)
+
+  const requested = createKiCadRoutingToolsAutorouter({ clearance: 0.1 })
+  const stricter = await requested({ ...adaptiveGridChannel, defaultObstacleMargin: 0.23 })
+  expect(() => stricter.solveSync()).toThrow("without a legal path")
+})

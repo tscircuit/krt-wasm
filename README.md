@@ -53,12 +53,16 @@ returns success after every net has been routed. `ripUpCongestionCost` (default
 zero) adds a per-cell cost near movable copper during the trial search. A
 positive value favors routes that need fewer existing traces moved.
 
-When the starting grid runs out of route plans, KRT can retry on a finer
-grid. For independent nets it can also rip up generated copper and restore
-the displaced branches. It uses the same clearance, trace widths and
-per-segment search budget. Retained copper stays fixed. Buses keep their
-ordered planning. If the retry limit is reached with open branches, the
-autorouter reports a failure.
+When the starting grid runs out of route plans, KRT retries at finer
+resolutions. For independent nets it can give longer searches more time,
+change its layer preferences, or move generated copper and restore the displaced
+branches. Routing keeps the requested clearance, trace widths and retained
+copper. Buses keep their ordered planning. If the retry limit is reached with
+open branches, the autorouter reports a failure.
+
+KRT uses the board's `defaultObstacleMargin` when supplied. A higher
+`clearance` option can make the rule stricter. The fallback is 0.20 mm when
+neither setting is supplied.
 
 Specifying `maxRouteAttempts` or `maxRipUpAttempts` selects the explicit routing
 budget. Set `adaptiveRouting: false` to pin the starting grid, or
