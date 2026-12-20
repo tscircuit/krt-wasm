@@ -146,13 +146,39 @@ export function createCopperAudit(input: SimpleRouteJson, clearance: number) {
         copper.push({ id: copper.length, shape, root, layers: traceLayers, traceId: trace.pcb_trace_id,
           generated, via, bbox: boundingBox(shape) })
       }
+      const viaLayerSpan = (fromLayer: string, toLayer: string): string[] => {
+        const fromIndex = layers.indexOf(fromLayer)
+        const toIndex = layers.indexOf(toLayer)
+        if (fromIndex < 0 || toIndex < 0) return layers
+        return layers.slice(Math.min(fromIndex, toIndex), Math.max(fromIndex, toIndex) + 1)
+      }
       for (const [i, point] of trace.route.entries()) {
         if (point.route_type === "via") {
-          add({ kind: "capsule", start: point, end: point, radius: (trace.viaDiameter ?? viaPadDiameter) / 2 }, layers, true)
+          add(
+            { kind: "capsule", start: point, end: point, radius: (trace.viaDiameter ?? viaPadDiameter) / 2 },
+            viaLayerSpan(point.from_layer, point.to_layer),
+            true,
+          )
         }
         const next = trace.route[i + 1]
-        if (point.route_type !== "wire" || next?.route_type !== "wire" || point.layer !== next.layer) continue
-        add({ kind: "capsule", start: point, end: next, radius: point.width / 2 }, [point.layer])
+        if (!next) continue
+        if (point.route_type === "wire" && next.route_type === "wire" && point.layer === next.layer) {
+          add({ kind: "capsule", start: point, end: next, radius: point.width / 2 }, [point.layer])
+        } else if (
+          point.route_type === "wire" &&
+          next.route_type === "via" &&
+          (point.x !== next.x || point.y !== next.y) &&
+          viaLayerSpan(next.from_layer, next.to_layer).includes(point.layer)
+        ) {
+          add({ kind: "capsule", start: point, end: next, radius: point.width / 2 }, [point.layer])
+        } else if (
+          point.route_type === "via" &&
+          next.route_type === "wire" &&
+          (point.x !== next.x || point.y !== next.y) &&
+          viaLayerSpan(point.from_layer, point.to_layer).includes(next.layer)
+        ) {
+          add({ kind: "capsule", start: point, end: next, radius: next.width / 2 }, [next.layer])
+        }
       }
     }
     for (const trace of input.traces ?? []) addTrace(trace, false)

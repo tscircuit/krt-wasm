@@ -34,3 +34,19 @@ test("benchmark coverage flags absent nets and recognizes routed aliases", () =>
   expect(findUnrepresentedNets(board, [copper])).toEqual([])
   expect(findUnrepresentedNets({ ...board, traces: [copper] }, [])).toEqual([])
 })
+
+test("benchmark coverage recognizes traces identified only by source_trace_id", () => {
+  const boardWithSourceTraceId: SimpleRouteJson = {
+    ...board,
+    connections: [
+      { name: "conn_1", source_trace_id: "src_trace_1", pointsToConnect: ports },
+    ],
+  }
+  const traceBySourceId = {
+    type: "pcb_trace" as const,
+    pcb_trace_id: "pcb_trace_by_source_id",
+    source_trace_id: "src_trace_1",
+    route: copper.route,
+  } as unknown as SimplifiedPcbTrace
+  expect(findUnrepresentedNets(boardWithSourceTraceId, [traceBySourceId])).toEqual([])
+})
