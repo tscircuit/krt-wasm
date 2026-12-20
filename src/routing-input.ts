@@ -21,10 +21,21 @@ export function expandObstacleConnectedToSameNetIds(
   // Source connections define electrical identity too. Give routed copper
   // the same canonical net identity already used for pad obstacles.
   for (const connection of input.connections) {
-    const ids = [connection.name, connection.source_trace_id, connection.rootConnectionName,
-      ...connection.pointsToConnect.flatMap(point => [point.pointId, point.pcb_port_id])]
-      .filter((id): id is string => typeof id === "string")
-    for (const id of ids) unionSameNetIds(parent, { firstId: connection.name, secondId: id })
+    const ids = [
+      connection.name,
+      connection.source_trace_id,
+      connection.rootConnectionName,
+      ...connection.pointsToConnect.flatMap((point) => [
+        point.pointId,
+        point.pcb_port_id,
+      ]),
+    ].filter(isNonEmptyNetId)
+    if (ids.length === 0) continue
+
+    getSameNetRoot(parent, ids[0])
+    for (let i = 1; i < ids.length; i++) {
+      unionSameNetIds(parent, { firstId: ids[0], secondId: ids[i] })
+    }
   }
 
   const idsByRoot = new Map<NetAliasId, NetAliasId[]>()
@@ -40,47 +51,73 @@ export function expandObstacleConnectedToSameNetIds(
 
   const normalizedObstacles = obstacles.map((obstacle) => {
     const connectedTo = getConnectedToIds(obstacle)
-    if (connectedTo.length === 0) return obstacle
+    if (connectedTo.length === 0) {
+      if (Array.isArray(obstacle?.connectedTo) && obstacle.connectedTo.length > 0) {
+        return {
+          ...obstacle,
+          connectedTo: [],
+        }
+      }
+      return obstacle
+    }
 
     const sameNetIds =
       idsByRoot.get(getSameNetRoot(parent, connectedTo[0])) ?? connectedTo
-    if (sameNetIds.length === connectedTo.length) return obstacle
+    if (
+      Array.isArray(obstacle.connectedTo) &&
+      obstacle.connectedTo.length === connectedTo.length &&
+      sameNetIds.length === connectedTo.length
+    ) {
+      return obstacle
+    }
 
     return {
       ...obstacle,
-      connectedTo: sameNetIds,
+      connectedTo: [...sameNetIds],
     }
   })
 
   return {
     ...input,
     obstacles: normalizedObstacles,
-    connections: input.connections.map(connection => ({
-      ...connection,
-      rootConnectionName: getSameNetRoot(parent, connection.name),
-    })),
-    traces: input.traces?.map(trace => ({
+    connections: input.connections.map((connection) => {
+      const canonicalId = isNonEmptyNetId(connection.name)
+        ? getSameNetRoot(parent, connection.name)
+        : connection.rootConnectionName
+      return {
+        ...connection,
+        rootConnectionName: canonicalId,
+      }
+    }),
+    traces: input.traces?.map((trace) => ({
       ...trace,
-      connection_name: typeof trace.connection_name === "string" && parent.has(trace.connection_name)
-        ? getSameNetRoot(parent, trace.connection_name) : trace.connection_name,
+      connection_name:
+        isNonEmptyNetId(trace.connection_name) &&
+        parent.has(trace.connection_name)
+          ? getSameNetRoot(parent, trace.connection_name)
+          : trace.connection_name,
     })),
   }
 }
 
+function isNonEmptyNetId(id: unknown): id is string {
+  return typeof id === "string" && id.trim().length > 0
+}
+
 function getSameNetRoot(parent: Map<NetAliasId, NetAliasId>, id: string): string {
   const currentParent = parent.get(id)
-  if (!currentParent) {
+  if (currentParent === undefined) {
     parent.set(id, id)
     return id
   }
 
   let root = currentParent
-  while (parent.get(root) && parent.get(root) !== root) {
+  while (parent.get(root) !== undefined && parent.get(root) !== root) {
     root = parent.get(root)!
   }
 
   let current = id
-  while (parent.get(current) && parent.get(current) !== root) {
+  while (parent.get(current) !== undefined && parent.get(current) !== root) {
     const next = parent.get(current)!
     parent.set(current, root)
     current = next
@@ -107,7 +144,7 @@ function getConnectedToIds(
 
   const ids: string[] = []
   for (const id of obstacle.connectedTo) {
-    if (typeof id === "string" && !ids.includes(id)) {
+    if (isNonEmptyNetId(id) && !ids.includes(id)) {
       ids.push(id)
     }
   }

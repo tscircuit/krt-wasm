@@ -1,9 +1,10 @@
 import { readFile, writeFile } from "node:fs/promises"
 import { join } from "node:path"
+import { fileURLToPath } from "node:url"
 
-const pkgDir = new URL("../pkg-node/", import.meta.url)
-const jsPath = join(pkgDir.pathname, "grid_router.js")
-const wasmPath = join(pkgDir.pathname, "grid_router_bg.wasm")
+const pkgDir = fileURLToPath(new URL("../pkg-node/", import.meta.url))
+const jsPath = join(pkgDir, "grid_router.js")
+const wasmPath = join(pkgDir, "grid_router_bg.wasm")
 
 const js = await readFile(jsPath, "utf8")
 const wasmBase64 = Buffer.from(await readFile(wasmPath)).toString("base64")

@@ -1,5 +1,7 @@
 import { expect, test } from "bun:test"
 import { KiCadRoutingToolsAutorouter } from "../src/index"
+import { expandObstacleConnectedToSameNetIds } from "../src/routing-input"
+
 const makeInput = (sameNet: boolean) => {
   const points = [-4, 4, -3, 3].map((x, i) => ({x, y: 0, layer: "top", pointId: `p${i}`}))
   return {
@@ -21,4 +23,42 @@ test("same-net copper remains connectable across disjoint connection aliases", (
 })
 test("different electrical nets still block each other", () => {
   expect(() => new KiCadRoutingToolsAutorouter(makeInput(false), {clearance: 0.1, gridStep: 0.05}).solveSync()).toThrow()
+})
+
+test("empty string aliases do not short-circuit unrelated nets", () => {
+  const base = makeInput(false)
+  const inputWithEmptyAliases = {
+    ...base,
+    obstacles: base.obstacles.map((obstacle) => ({
+      ...obstacle,
+      connectedTo: [...obstacle.connectedTo, ""],
+    })),
+    connections: base.connections.map((connection) => ({
+      ...connection,
+      source_trace_id: "",
+      rootConnectionName: "",
+    })),
+  }
+
+  const normalized = expandObstacleConnectedToSameNetIds(inputWithEmptyAliases as any)
+  expect(normalized.connections[0].rootConnectionName).not.toBe(
+    normalized.connections[1].rootConnectionName,
+  )
+  expect(normalized.obstacles[0].connectedTo).not.toContain("b")
+  expect(normalized.obstacles[0].connectedTo).not.toContain("")
+  expect(() =>
+    new KiCadRoutingToolsAutorouter(inputWithEmptyAliases as any, {
+      clearance: 0.1,
+      gridStep: 0.05,
+    }).solveSync(),
+  ).toThrow()
+})
+
+test("normalized obstacles do not share a mutable connectedTo array reference", () => {
+  const normalized = expandObstacleConnectedToSameNetIds(makeInput(true) as any)
+  expect(normalized.obstacles[0].connectedTo).not.toBe(
+    normalized.obstacles[1].connectedTo,
+  )
+  normalized.obstacles[0].connectedTo.push("mutated")
+  expect(normalized.obstacles[1].connectedTo).not.toContain("mutated")
 })
