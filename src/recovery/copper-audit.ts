@@ -90,6 +90,10 @@ function boundingBox(shape: Shape): Copper["bbox"] {
   }
 }
 
+export function getTerminalId(terminal: { pcb_port_id?: string; pointId?: string }) {
+  return terminal.pcb_port_id ?? terminal.pointId
+}
+
 export function createCopperAudit(input: SimpleRouteJson, clearance: number) {
   const normalized = expandObstacleConnectedToSameNetIds(input)
   const netById = new Map<string, string>()
@@ -199,7 +203,7 @@ export function createCopperAudit(input: SimpleRouteJson, clearance: number) {
       const terminalGroups = new Map<number, string[]>()
       let missingIndex = -1
       for (const terminal of connection.pointsToConnect) {
-        const id = terminal.pcb_port_id ?? terminal.pointId
+        const id = getTerminalId(terminal)
         if (!id) continue
         const point = { kind: "capsule" as const, start: terminal, end: terminal, radius: 0 }
         const pads = padsByPort.get(id)?.filter(pad =>

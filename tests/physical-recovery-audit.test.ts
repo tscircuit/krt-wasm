@@ -1,5 +1,7 @@
 import { expect, test } from "bun:test"
 import type { SimpleRouteJson, SimplifiedPcbTrace } from "tscircuit"
+import { KiCadRoutingToolsAutorouter } from "../src/index"
+import { finishRouting } from "../src/recovery/finish-routing"
 import { createCopperAudit } from "../src/recovery/copper-audit"
 
 const point = (x: number, pointId: string) => ({ x, y: 0, layer: "top", pointId })
@@ -35,3 +37,22 @@ test("recovery includes retained copper when checking new traces", () => {
   expect(audit([wire("new", -2, 2)]).errors.some(error =>
     error.pcb_trace_error_id.startsWith("copper_clearance_"))).toBe(true)
 })
+
+for (const { kind, terminals, missingId } of [
+  { kind: "pointId", terminals: points, missingId: "c" },
+  { kind: "mixed IDs", terminals: [{ ...points[0], pcb_port_id: "port-a" }, ...points.slice(1)], missingId: "c" },
+  { kind: "both IDs", terminals: points.map(p => ({ ...p, pcb_port_id: "port-" + p.pointId })), missingId: "port-c" },
+]) {
+  test(`recovery reconnects the terminal reported by the copper audit with ${kind}`, () => {
+    const board = { ...input, connections: [{ name: "signal", pointsToConnect: terminals }] }
+    const audit = createCopperAudit(board, 0.1)
+    const initial = [wire("left", -2, 0)]
+    expect(audit(initial).errors).toEqual([expect.objectContaining({ pcb_port_ids: [missingId] })])
+
+    const result = finishRouting(board, initial, 0.1, 0.05,
+      (local, options) => new KiCadRoutingToolsAutorouter(local, options).solveSync())
+    expect(result).toBeDefined()
+    expect(result!.traces).toContain(initial[0])
+    expect(audit(result!.traces).errors).toEqual([])
+  })
+}

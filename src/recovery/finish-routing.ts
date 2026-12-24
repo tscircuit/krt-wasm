@@ -1,11 +1,11 @@
 import type { SimpleRouteJson, SimplifiedPcbTrace } from "tscircuit"
 import type { KiCadRoutingToolsAutorouterOptions } from "../index.js"
-import { createCopperAudit } from "./copper-audit.js"
+import { createCopperAudit, getTerminalId } from "./copper-audit.js"
 import { distanceToSegment, rerouteBlockedLink, type RecoveryLink } from "./reroute-blocked-link.js"
 import { findUnrepresentedNets } from "./find-unrepresented-nets.js"
 import { expandObstacleConnectedToSameNetIds } from "../routing-input.js"
 
-type Point = { x: number; y: number; layer: string; pcb_port_id?: string }
+type Point = { x: number; y: number; layer: string; pcb_port_id?: string; pointId?: string }
 type Trace = SimplifiedPcbTrace
 type Diagnostic = { source_trace_id?: string; pcb_trace_error_id?: string; pcb_port_ids?: string[] }
 type Link = RecoveryLink & { score: number }
@@ -35,8 +35,6 @@ export function finishRouting(
   const normalizedInput = expandObstacleConnectedToSameNetIds(input)
   const canonicalNames = new Map(normalizedInput.connections.map(c => [c.name, c.rootConnectionName ?? c.name]))
   const canonicalName = (name: string | undefined) => name && (canonicalNames.get(name) ?? name)
-  const points: Point[] = input.connections.flatMap(c => c.pointsToConnect)
-  const portsById = new Map(points.filter(p => p.pcb_port_id).map(p => [p.pcb_port_id, p]))
   const layers = ["top", ...Array.from({ length: Math.max(0, input.layerCount - 2) }, (_, i) => `inner${i + 1}`),
     ...(input.layerCount > 1 ? ["bottom"] : [])]
 
@@ -131,8 +129,14 @@ export function finishRouting(
     return [...missingByNet].flatMap(([name, ids]) => {
       const connection = connectionsByName.get(name)
       if (!connection) return []
-      const connected = connection.pointsToConnect.filter(p => !p.pcb_port_id || !ids.has(p.pcb_port_id))
-      const missing = [...ids].flatMap(id => portsById.get(id) ?? [])
+      const connected: Point[] = []
+      const missingById = new Map<string, Point>()
+      for (const point of connection.pointsToConnect) {
+        const id = getTerminalId(point)
+        if (id && ids.has(id)) missingById.set(id, point)
+        else connected.push(point)
+      }
+      const missing = [...ids].flatMap(id => missingById.get(id) ?? [])
       return [{ name, connected, missing }]
     })
   }
@@ -244,7 +248,7 @@ export function finishRouting(
           if (!added.length) continue
           const withLink = [...retained, ...added]
           const intermediate = evaluate(withLink).errors
-          if (intermediate.some(e => !isMissingPort(e) || e.pcb_port_ids?.includes(from.pcb_port_id ?? ""))) continue
+          if (intermediate.some(e => !isMissingPort(e) || e.pcb_port_ids?.includes(getTerminalId(from) ?? ""))) continue
           const restored = routeLink({ name: trace.connection_name, from: start, to: end }, { retained: withLink, options: displacementOptions, margin: 4 })
           if (!restored.length) continue
           const candidate = [...withLink, ...restored]
@@ -307,7 +311,7 @@ export function finishRouting(
   function getTerminal(point: Point, net: NetName): Point {
     const connection = connectionByNet.get(net)
     return connection?.pointsToConnect.find((terminal) =>
-      terminal.pcb_port_id && point.layer === terminal.layer &&
+      getTerminalId(terminal) && point.layer === terminal.layer &&
       distance(point, terminal) < localOptions.gridStep * 0.8,
     ) ?? point
   }
